@@ -1,0 +1,70 @@
+{
+ "id": "C445",
+ "family": "thin-wall",
+ "why": "法兰 + 凸台 + 6 个螺栓孔：凸台外径 φ110 必须落在法兰的材料上（φ90 起，与内径 φ90 重合只会贴一条圆周边、永远是 2 个实体）",
+ "turns": [
+  {
+   "sentence": "做一个法兰盘：外径 φ180、内径 φ90、厚 14，占 z 0..14，轴线沿 Z",
+   "expect": {
+    "volume_mm3": "=pi*(90**2-45**2)*14",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -90,
+     -90,
+     0,
+     90,
+     90,
+     14
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在法兰上表面中心立一个凸台：外径 φ110、内孔 φ50、从 z=14 长到 z=54",
+   "expect": {
+    "volume_mm3": "=pi*(90**2-45**2)*14 + pi*(55**2-25**2)*40",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -90,
+     -90,
+     0,
+     90,
+     90,
+     54
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 φ140 的分布圆上打 6 个 φ12 的贯穿螺栓孔（只穿法兰 14 厚），第一个在 30°",
+   "expect": {
+    "volume_mm3": "=pi*(90**2-45**2)*14 + pi*(55**2-25**2)*40 - pi*6**2*14 - pi*6**2*14 - pi*6**2*14 - pi*6**2*14 - pi*6**2*14 - pi*6**2*14",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -90,
+     -90,
+     0,
+     90,
+     90,
+     54
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-010",
+  "SW-049"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

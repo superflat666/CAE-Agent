@@ -1,0 +1,331 @@
+{
+ "about": "frozen 2026-11-09 from commit e2826dd (pre-recipe-library) cad_stage.plan; the recipe refactor must not move one digit of these",
+ "plan": {
+  "plate_hole": {
+   "bbox_mm": [
+    0.0,
+    0.0,
+    0.0,
+    150.0,
+    100.0,
+    10.0
+   ],
+   "build": [
+    [
+     "connect_solidworks",
+     {}
+    ],
+    [
+     "set_units",
+     {
+      "unit": "mm"
+     }
+    ],
+    [
+     "create_new_part",
+     {}
+    ],
+    [
+     "create_sketch",
+     {
+      "plane": "Front"
+     }
+    ],
+    [
+     "draw_rectangle",
+     {
+      "x1": 0.0,
+      "x2": 150.0,
+      "y1": 0.0,
+      "y2": 100.0
+     }
+    ],
+    [
+     "extrude_sketch",
+     {
+      "both_directions": false,
+      "depth": 10.0
+     }
+    ],
+    [
+     "create_sketch_on_face",
+     {
+      "x": 75.0,
+      "y": 50.0,
+      "z": 10.0
+     }
+    ],
+    [
+     "draw_circle",
+     {
+      "radius": 10.0,
+      "x": 0.0,
+      "y": 0.0
+     }
+    ],
+    [
+     "cut_extrude",
+     {
+      "both_directions": false,
+      "depth": 10.0,
+      "through_all": true
+     }
+    ]
+   ],
+   "dims": {
+    "hl": 150.0,
+    "hw": 100.0,
+    "r": 10.0,
+    "t": 10.0
+   },
+   "family": "plate_quarter",
+   "hl": 150.0,
+   "hw": 100.0,
+   "label": "四分之一板 150 x 100 x 10，孔 R10",
+   "model": "PlateHoleHex",
+   "part": "Plate",
+   "r": 10.0,
+   "t": 10.0,
+   "volume_mm3": 149214.60183660255
+  },
+  "plate_hole_400x120": {
+   "bbox_mm": [
+    0.0,
+    0.0,
+    0.0,
+    200.0,
+    60.0,
+    8.0
+   ],
+   "build": [
+    [
+     "connect_solidworks",
+     {}
+    ],
+    [
+     "set_units",
+     {
+      "unit": "mm"
+     }
+    ],
+    [
+     "create_new_part",
+     {}
+    ],
+    [
+     "create_sketch",
+     {
+      "plane": "Front"
+     }
+    ],
+    [
+     "draw_rectangle",
+     {
+      "x1": 0.0,
+      "x2": 200.0,
+      "y1": 0.0,
+      "y2": 60.0
+     }
+    ],
+    [
+     "extrude_sketch",
+     {
+      "both_directions": false,
+      "depth": 8.0
+     }
+    ],
+    [
+     "create_sketch_on_face",
+     {
+      "x": 100.0,
+      "y": 30.0,
+      "z": 8.0
+     }
+    ],
+    [
+     "draw_circle",
+     {
+      "radius": 15.0,
+      "x": 0.0,
+      "y": 0.0
+     }
+    ],
+    [
+     "cut_extrude",
+     {
+      "both_directions": false,
+      "depth": 8.0,
+      "through_all": true
+     }
+    ]
+   ],
+   "dims": {
+    "hl": 200.0,
+    "hw": 60.0,
+    "r": 15.0,
+    "t": 8.0
+   },
+   "family": "plate_quarter",
+   "hl": 200.0,
+   "hw": 60.0,
+   "label": "四分之一板 200 x 60 x 8，孔 R15",
+   "model": "PlateHoleHex",
+   "part": "Plate",
+   "r": 15.0,
+   "t": 8.0,
+   "volume_mm3": 94586.28330588459
+  },
+  "shell_cyl": {
+   "bbox_mm": [
+    -500.0,
+    -500.0,
+    0.0,
+    500.0,
+    500.0,
+    500.0
+   ],
+   "build": [],
+   "dia": 1000.0,
+   "dims": {
+    "dia": 1000.0,
+    "flange_thick": 0.0,
+    "flange_w": 0.0,
+    "height": 500.0,
+    "skin_thick": 2.5
+   },
+   "family": "shell_cyl",
+   "flange_thick": 0.0,
+   "flange_w": 0.0,
+   "height": 500.0,
+   "label": "薄壁圆筒 φ1000 x 500，壁厚 2.5",
+   "model": "ShellCylTet",
+   "part": "Shell",
+   "skin_thick": 2.5,
+   "tree": {
+    "expect": {
+     "bbox_mm": [
+      -500.0,
+      -500.0,
+      0.0,
+      500.0,
+      500.0,
+      500.0
+     ],
+     "volume_mm3": 3917173.3,
+     "volume_tol_pct": 0.05
+    },
+    "features": [
+     {
+      "as": "skin",
+      "depth": 500.0,
+      "op": "extrude",
+      "plane": "front",
+      "r_inner": 497.5,
+      "r_outer": 500.0,
+      "shape": "ring"
+     }
+    ],
+    "name": "shell_cyl_1000x500"
+   },
+   "volume_mm3": 3917173.3399447734
+  },
+  "shell_cyl_flange": {
+   "bbox_mm": [
+    -500.0,
+    -500.0,
+    0.0,
+    500.0,
+    500.0,
+    500.0
+   ],
+   "build": [],
+   "dia": 1000.0,
+   "dims": {
+    "dia": 1000.0,
+    "flange_thick": 12.0,
+    "flange_w": 50.0,
+    "height": 500.0,
+    "skin_thick": 2.5
+   },
+   "family": "shell_cyl",
+   "flange_thick": 12.0,
+   "flange_w": 50.0,
+   "height": 500.0,
+   "label": "薄壁圆筒 φ1000 x 500，壁厚 2.5，上下翻边宽 50 厚 12",
+   "model": "ShellCylTet",
+   "part": "Shell",
+   "skin_thick": 2.5,
+   "tree": {
+    "expect": {
+     "bbox_mm": [
+      -500.0,
+      -500.0,
+      0.0,
+      500.0,
+      500.0,
+      500.0
+     ],
+     "volume_mm3": 7310564.6,
+     "volume_tol_pct": 0.05
+    },
+    "features": [
+     {
+      "as": "skin",
+      "depth": 500.0,
+      "op": "extrude",
+      "plane": "front",
+      "r_inner": 497.5,
+      "r_outer": 500.0,
+      "shape": "ring"
+     },
+     {
+      "as": "flange_a",
+      "depth": 12.0,
+      "op": "extrude",
+      "plane": "front",
+      "r_inner": 450.0,
+      "r_outer": 500.0,
+      "shape": "ring"
+     },
+     {
+      "as": "top_plane",
+      "base": "front",
+      "offset": 488.0,
+      "op": "plane"
+     },
+     {
+      "as": "flange_b",
+      "depth": 12.0,
+      "op": "extrude",
+      "plane": "top_plane",
+      "r_inner": 450.0,
+      "r_outer": 500.0,
+      "shape": "ring"
+     }
+    ],
+    "name": "shell_cyl_1000x500"
+   },
+   "volume_mm3": 7310564.644719788
+  }
+ },
+ "spec": {
+  "plate_hole": {
+   "task_type": "plate_hole"
+  },
+  "plate_hole_400x120": {
+   "hole_dia": 30.0,
+   "plate_len": 400.0,
+   "plate_wid": 120.0,
+   "task_type": "plate_hole",
+   "thick": 8.0
+  },
+  "shell_cyl": {
+   "task_type": "shell_cyl"
+  },
+  "shell_cyl_flange": {
+   "flange_thick": 12.0,
+   "flange_w": 50.0,
+   "task_type": "shell_cyl"
+  }
+ }
+}

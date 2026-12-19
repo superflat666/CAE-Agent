@@ -1,0 +1,47 @@
+{
+ "id": "C434",
+ "family": "rib-fillet",
+ "why": "φ100×20 圆盘外缘 4mm 圆角：只判包围盒、实体数与特征树",
+ "turns": [
+  {
+   "sentence": "做一个 φ100×20 的圆盘，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*50**2*20",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     20
+    ],
+    "exec": "replay",
+    "status": "built",
+    "bodies": 1
+   }
+  },
+  {
+   "sentence": "给圆盘上下两个外缘各倒一个 4mm 的圆角",
+   "expect": {
+    "status": "built",
+    "bodies": 1,
+    "steps_min": 2,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     20
+    ],
+    "exec": "either"
+   }
+  }
+ ],
+ "cites": [
+  "SW-048"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,70 @@
+{
+ "id": "C437",
+ "family": "base-solid",
+ "why": "对称支架：中间板 + 两头法兰耳（左右对称，但没有镜像 API，只能两边都画）",
+ "turns": [
+  {
+   "sentence": "建一块 200×40×20 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=200*40*20",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100,
+     -20,
+     0,
+     100,
+     20,
+     20
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在平板的 y=-20 那一侧、x=-100..-60 处加一块 40×30×20 的耳板，占 y -50..-20，z 0..20",
+   "expect": {
+    "volume_mm3": "=200*40*20 + 40*30*20",
+    "tol_pct": 1.0,
+    "bbox_mm": [
+     -100,
+     -50,
+     0,
+     100,
+     20,
+     20
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 y=-20 那一侧、x=60..100 处加一块完全对称的耳板，占 y -50..-20，z 0..20",
+   "expect": {
+    "volume_mm3": "=200*40*20 + 40*30*20 + 40*30*20",
+    "tol_pct": 1.0,
+    "bbox_mm": [
+     -100,
+     -50,
+     0,
+     100,
+     20,
+     20
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-016",
+  "SW-045"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

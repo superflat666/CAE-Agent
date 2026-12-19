@@ -1,0 +1,44 @@
+{
+ "id": "C016",
+ "family": "holes",
+ "why": "盲孔：深度 20 的板切 8mm 深，验证「切开一半」的期望值算得对",
+ "turns": [
+  {
+   "sentence": "建一块 60×60×20 的平板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 72000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "sentence": "在板顶面中心挖一个 φ10、深 8mm 的盲孔",
+   "expect": {
+    "volume_mm3": 71371.681,
+    "tol_pct": 0.5,
+    "exec": "incr",
+    "status": "built",
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     20
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SW-050"
+ ]
+}

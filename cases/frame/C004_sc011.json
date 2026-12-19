@@ -1,0 +1,79 @@
+{
+ "id": "C004",
+ "family": "frame",
+ "ref": "SC-011",
+ "why": "本项目最长的验证链（7 步）。前 6 步全 MCP、第 7 步是模型手写的 COM，所以它是「长链里两种步骤混着走」的唯一真机样本",
+ "cites": [
+  "SC-011",
+  "SW-046",
+  "SW-049"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-011 实测）+ 2026-11-17（五案例验收）",
+ "turns": [
+  {
+   "sentence": "建一块 400×300×15 的底板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 1800000.0,
+    "bbox_mm": [
+     -200,
+     -150,
+     0,
+     200,
+     150,
+     15
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板上表面立一根立筋，宽 10mm、高 60mm、贯通 Y 方向，位置在 x 从 -155 到 -145",
+   "expect": {
+    "volume_mm3": 1980000.0,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 x 从 -55 到 -45 再加一根同样的立筋",
+   "expect": {
+    "volume_mm3": 2160000.0,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 x 从 45 到 55 再加一根同样的立筋",
+   "expect": {
+    "volume_mm3": 2340000.0,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 x 从 145 到 155 再加一根同样的立筋",
+   "expect": {
+    "volume_mm3": 2520000.0,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在四根立筋顶上盖一块 400×300×15 的顶板，顶板底面 z=75",
+   "expect": {
+    "volume_mm3": 4320000.0,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在顶板上沿 X 方向等距挖 8 个 φ16 通孔，x 从 -150 到 150，从 z=90 往回切 15mm",
+   "expect": {
+    "volume_mm3": 4295872.568,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "known_issue": "CASE-DEFECT, fixed 2026-11-18. My turn-4 sentence ended with '四根沿 X 等距', which invites satisfying the whole four-rib arrangement at once: the model went from 2 ribs to 4 in that turn, and every later turn then ran ahead of my per-turn expectations (T5 measured 4295872.568 = base + 4 ribs + top plate + holes -- the model's formulas were all correct for the part it built). The sentence now adds exactly one rib per turn. Until it is re-run three times it must not be used as a baseline."
+}

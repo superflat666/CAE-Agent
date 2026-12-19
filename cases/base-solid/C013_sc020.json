@@ -1,0 +1,29 @@
+{
+ "id": "C013",
+ "family": "base-solid",
+ "why": "三角筋板（SC-020）：直角三角形轮廓一次拉伸",
+ "turns": [
+  {
+   "sentence": "做一块三角形加强筋板：两条直角边 30mm 和 20mm，厚 8mm",
+   "expect": {
+    "volume_mm3": 2400.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     0,
+     0,
+     0,
+     30,
+     20,
+     8
+    ]
+   }
+  }
+ ],
+ "ref": "SC-020",
+ "cites": [
+  "SC-020"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-020 实测 2400.0）"
+}

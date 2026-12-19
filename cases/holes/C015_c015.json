@@ -1,0 +1,45 @@
+{
+ "id": "C015",
+ "family": "holes",
+ "why": "板 + 一个通孔：最干净的「追加一步」案例",
+ "turns": [
+  {
+   "sentence": "建一块 100×80×20 的平板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 160000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -50,
+     -40,
+     0,
+     50,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "sentence": "在板中心打一个 φ12 的贯穿通孔",
+   "expect": {
+    "volume_mm3": 157738.053,
+    "tol_pct": 0.5,
+    "exec": "incr",
+    "status": "built",
+    "bbox_mm": [
+     -50,
+     -40,
+     0,
+     50,
+     40,
+     20
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SC-004",
+  "SW-050"
+ ]
+}

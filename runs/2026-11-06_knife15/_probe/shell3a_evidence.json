@@ -1,0 +1,67 @@
+{
+  "what": "feature tree shell_3a built in the real kernel by the emitted chunk",
+  "tree": "runs/2026-11-06_knife15/_probe/shell3a_tree.json",
+  "chunk": "runs/2026-11-06_knife15/_probe/chunk_shell3a.py",
+  "chunk_bytes": 3963,
+  "chunk_ascii": true,
+  "doc": "零件93",
+  "ops": [
+    {
+      "op": "extrude",
+      "name": "skin",
+      "feature": "凸台-拉伸1"
+    },
+    {
+      "op": "extrude",
+      "name": "flange_a",
+      "feature": "凸台-拉伸2"
+    },
+    {
+      "op": "plane",
+      "name": "p488",
+      "feature": "基准面1"
+    },
+    {
+      "op": "extrude",
+      "name": "flange_b",
+      "feature": "凸台-拉伸3"
+    }
+  ],
+  "measured": {
+    "bodies": 1,
+    "volume_mm3": 7310564.645,
+    "bbox_mm": [
+      -500.0,
+      -500.0,
+      0.0,
+      500.0,
+      500.0,
+      500.0
+    ]
+  },
+  "expect": {
+    "volume_mm3": 7310564.6,
+    "volume_tol_pct": 0.5,
+    "bbox_mm": [
+      -500.0,
+      -500.0,
+      0.0,
+      500.0,
+      500.0,
+      500.0
+    ]
+  },
+  "verify": {
+    "ok": true,
+    "reasons": [],
+    "volume_rel_pct": 0.0
+  },
+  "step": {
+    "ret": 0,
+    "bytes": 28636,
+    "manifold_solid_brep": 1,
+    "closed_shell": 1,
+    "advanced_face": 12,
+    "attempts": 1
+  }
+}

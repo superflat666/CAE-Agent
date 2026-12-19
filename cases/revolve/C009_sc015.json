@@ -1,0 +1,38 @@
+{
+ "id": "C009",
+ "family": "revolve",
+ "why": "V 形环槽（SC-015）：旋转切除。体积依赖槽形，先只记录不判定",
+ "turns": [
+  {
+   "sentence": "做一根 φ40×60 的圆柱",
+   "expect": {
+    "volume_mm3": 75398.224,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -20,
+     -20,
+     0,
+     20,
+     20,
+     60
+    ]
+   }
+  },
+  {
+   "sentence": "在圆柱外圆中间开一圈 V 形环槽，深 6mm、宽 12mm",
+   "expect": {
+    "exec": "either",
+    "status": "built",
+    "bodies": 1
+   }
+  }
+ ],
+ "ref": "SC-015",
+ "cites": [
+  "SC-015",
+  "SC-035"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-015 实测 71326.72，本案例第 2 轮只记体积）"
+}

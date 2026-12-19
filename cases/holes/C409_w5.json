@@ -1,0 +1,50 @@
+{
+ "id": "C409",
+ "family": "holes",
+ "why": "板 + 4 个 φ12 通孔（4 个轮廓）",
+ "turns": [
+  {
+   "sentence": "建一块 140×90×12 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=140*90*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -70.0,
+     -45.0,
+     0,
+     70.0,
+     45.0,
+     12
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板上打 4 个 φ12 的贯穿通孔，孔心分别在 (50, 30)、(-50, 30)、(50, -30)、(-50, -30)",
+   "expect": {
+    "volume_mm3": "=140*90*12 - pi*6**2*12 - pi*6**2*12 - pi*6**2*12 - pi*6**2*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -70.0,
+     -45.0,
+     0,
+     70.0,
+     45.0,
+     12
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-049"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

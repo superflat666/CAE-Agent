@@ -1,0 +1,440 @@
+{
+  "version": "1.0.0",
+  "_why": "几何是数据，不是代码。以前每加一个形状要在 5 个文件里各写一段分支；现在只在这里加一条 recipe。recipe 只描述「这个零件由哪些已实测的动作拼出来、期望多大」，不描述「算得对不对」——判据在 workflow_policy.json。",
+  "_how_to_add_a_shape": [
+    "1. 在 primitives 里确认要用的动作都标了 verified；没有就先在真机上探一次（agent/cad_features.py 的规则：没实测过的 API 不许进库）。",
+    "2. 在 recipes 里加一条：serves 写上它服务的 task_type（空表示只能被 spec.recipe 显式点名）。",
+    "3. expr 把任务参数换算成几何量；features/steps 用这些量；volume 写出解析体积，bbox 写出解析包围盒。",
+    "4. 跑 agent/recipes_selftest.py：它会检查表达式可求值、体积与包围盒自洽、特征树能过 cad_features.validate。",
+    "5. 加一条 task_family（capabilities.json）就能被自然语言认出来；不加也能被 spec.recipe 点名使用。"
+  ],
+  "primitives": {
+    "extrude_ring": {
+      "verified": true,
+      "verified_on": "2026-11-06",
+      "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md",
+      "note": "FeatureExtrusion2 23 参数实测可用；起始偏移 T0 会被接受但静默忽略，所以偏移一律另建参考面。",
+      "fact": "SW-002"
+    },
+    "extrude_rect": {
+      "verified": true,
+      "verified_on": "2026-11-05",
+      "evidence": "runs/2026-11-05_knife14/cube_a/cad/cad_stage.json",
+      "note": "四条 CreateLine 围成闭合矩形后拉伸。画成「四点 + 一段弧」会被拒绝（Ensure sketch has a closed profile），所以孔一律切除而不是画进轮廓。",
+      "fact": "SW-003"
+    },
+    "extrude_polygon": {
+      "verified": true,
+      "verified_on": "2026-11-09",
+      "evidence": "agent/cad_features_selftest.py",
+      "note": "任意闭合折线：与矩形同一组调用（CreateLine 循环 + FeatureExtrusion2），只是点数不同，没有新的 API 面。",
+      "fact": "SW-003"
+    },
+    "extrude_disc": {
+      "verified": true,
+      "verified_on": "2026-11-09",
+      "evidence": "agent/cad_features_selftest.py",
+      "note": "单个 CreateCircle 后拉伸：与 ring 同一组调用，少一个内圆。",
+      "fact": "SW-001"
+    },
+    "plane_offset": {
+      "verified": true,
+      "verified_on": "2026-11-05",
+      "evidence": "runs/2026-11-05_knife14/shell_c/cad/cad_stage.json",
+      "note": "InsertRefPlane(8, distance) 实测可用；这是「偏移」唯一可靠的做法。",
+      "fact": "SW-002"
+    },
+    "cut_extrude": {
+      "verified": true,
+      "verified_on": "2026-11-05",
+      "evidence": "runs/2026-11-05_knife14/plate_cad/cad/cad_stage.json",
+      "note": "MCP 工具路径（create_sketch_on_face + draw_circle + cut_extrude）实测可用；特征树路径尚未接入切除。",
+      "fact": "SW-004"
+    },
+    "loft": {
+      "verified": false,
+      "note": "没有实测。棱台需要它（或拔模）。FeatureRevolve2 的先例说明「接受参数、返回成功、什么都没建」是这层 API 的常态，所以没探过就不许写进 recipes。",
+      "fact": "SW-005"
+    },
+    "revolve": {
+      "verified": false,
+      "note": "FeatureRevolve2 在本机接受 20 个参数、返回 None、草图能正常拉伸却建不出特征。三次参数形状、五次尝试都没有特征 ⇒ 不用。",
+      "fact": "SW-005"
+    }
+  },
+  "recipes": {
+    "plate_quarter": {
+      "label": [
+        "四分之一板 {HL:g} x {HW:g} x {T:g}，孔 R{R:g}"
+      ],
+      "serves": [
+        "plate_hole"
+      ],
+      "build": "steps",
+      "model": "PlateHoleHex",
+      "part": "Plate",
+      "expr": {
+        "HL": "=plate_len / 2.0",
+        "HW": "=plate_wid / 2.0",
+        "T": "=thick",
+        "R": "=hole_dia / 2.0"
+      },
+      "require": [
+        {
+          "when": "min(HL, HW, T, R) <= 0.0",
+          "say": "带孔板尺寸必须全为正：HL={HL:g} HW={HW:g} T={T:g} R={R:g}"
+        },
+        {
+          "when": "R >= min(HL, HW)",
+          "say": "孔半径 {R:g} 不小于板半宽 {MINHW:g}，四分之一孔会吃掉整条边"
+        }
+      ],
+      "steps": [
+        [
+          "connect_solidworks",
+          {}
+        ],
+        [
+          "set_units",
+          {
+            "unit": "mm"
+          }
+        ],
+        [
+          "create_new_part",
+          {}
+        ],
+        [
+          "create_sketch",
+          {
+            "plane": "Front"
+          }
+        ],
+        [
+          "draw_rectangle",
+          {
+            "x1": 0.0,
+            "y1": 0.0,
+            "x2": "=HL",
+            "y2": "=HW"
+          }
+        ],
+        [
+          "extrude_sketch",
+          {
+            "depth": "=T",
+            "both_directions": false
+          }
+        ],
+        [
+          "create_sketch_on_face",
+          {
+            "x": "=HL / 2.0",
+            "y": "=HW / 2.0",
+            "z": "=T"
+          }
+        ],
+        [
+          "draw_circle",
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "radius": "=R"
+          }
+        ],
+        [
+          "cut_extrude",
+          {
+            "depth": "=T",
+            "through_all": true,
+            "both_directions": false
+          }
+        ]
+      ],
+      "volume": [
+        "=(HL * HW - pi * R * R / 4.0) * T"
+      ],
+      "bbox": "=[0.0, 0.0, 0.0, HL, HW, T]",
+      "echo": {
+        "hl": "HL",
+        "hw": "HW",
+        "r": "R",
+        "t": "T"
+      },
+      "title": "四分之一带孔板",
+      "derive": {
+        "MINHW": "=min(HW, HL)"
+      },
+      "defaults": {
+        "plate_len": 300.0,
+        "plate_wid": 200.0,
+        "thick": 10.0,
+        "hole_dia": 20.0
+      }
+    },
+    "shell_tube": {
+      "label": [
+        "薄壁圆筒 φ{DIA:g} x {H:g}，壁厚 {T:g}"
+      ],
+      "serves": [
+        "shell_cyl"
+      ],
+      "build": "tree",
+      "model": "ShellCylTet",
+      "part": "Shell",
+      "expr": {
+        "R": "=dia / 2.0",
+        "DIA": "=dia",
+        "H": "=height",
+        "T": "=skin_thick",
+        "FW": "=flange_w or 0.0",
+        "FT": "=flange_thick or 0.0",
+        "r": "=dia / 2.0 - skin_thick"
+      },
+      "require": [
+        {
+          "when": "R <= 0.0 or H <= 0.0",
+          "say": "圆筒直径与高度必须为正：dia={DIA:g} height={H:g}"
+        },
+        {
+          "when": "T <= 0.0 or T >= R",
+          "say": "壁厚必须为正且小于半径：skin_thick={T:g} R={R:g}"
+        },
+        {
+          "when": "(FW > 0.0) != (FT > 0.0)",
+          "say": "翻边宽度与厚度要么都给，要么都不给：flange_w={FW:g} flange_thick={FT:g}"
+        },
+        {
+          "when": "FW > 0.0 and FW >= R",
+          "say": "翻边宽度 {FW:g} 不小于半径 {R:g}"
+        },
+        {
+          "when": "FT >= H / 2.0",
+          "say": "翻边厚度 {FT:g} 必须小于半高 {HALF_H:g}（上下各一道）"
+        }
+      ],
+      "features": [
+        {
+          "op": "extrude",
+          "shape": "ring",
+          "plane": "front",
+          "r_outer": "=R",
+          "r_inner": "=r",
+          "depth": "=H",
+          "as": "skin"
+        },
+        {
+          "op": "extrude",
+          "shape": "ring",
+          "plane": "front",
+          "r_outer": "=R",
+          "r_inner": "=R - FW",
+          "depth": "=FT",
+          "as": "flange_a",
+          "when": "FW > 0.0 and FT > 0.0"
+        },
+        {
+          "op": "plane",
+          "base": "front",
+          "offset": "=H - FT",
+          "as": "top_plane",
+          "when": "FW > 0.0 and FT > 0.0"
+        },
+        {
+          "op": "extrude",
+          "shape": "ring",
+          "plane": "top_plane",
+          "r_outer": "=R",
+          "r_inner": "=R - FW",
+          "depth": "=FT",
+          "as": "flange_b",
+          "when": "FW > 0.0 and FT > 0.0"
+        }
+      ],
+      "tree_name": "shell_cyl_{DIA:g}x{H:g}",
+      "volume": [
+        "=pi * (R * R - r * r) * H",
+        {
+          "when": "FW > 0.0 and FT > 0.0",
+          "op": "+",
+          "expr": "=2.0 * pi * (R * R - (R - FW) * (R - FW)) * FT"
+        },
+        {
+          "when": "FW > 0.0 and FT > 0.0",
+          "op": "-",
+          "expr": "=2.0 * pi * (R * R - r * r) * FT"
+        }
+      ],
+      "bbox": "=[-R, -R, 0.0, R, R, H]",
+      "volume_tol_pct": 0.05,
+      "echo": {
+        "dia": "DIA",
+        "height": "H",
+        "skin_thick": "T",
+        "flange_w": "FW",
+        "flange_thick": "FT"
+      },
+      "label_more": [
+        {
+          "when": "FW > 0.0",
+          "text": "，上下翻边宽 {FW:g} 厚 {FT:g}"
+        }
+      ],
+      "title": "薄壁圆筒",
+      "plan_family": "shell_cyl",
+      "derive": {
+        "HALF_H": "=H / 2.0"
+      },
+      "defaults": {
+        "dia": 1000.0,
+        "height": 500.0,
+        "skin_thick": 2.5,
+        "flange_w": 0.0,
+        "flange_thick": 0.0
+      }
+    },
+    "cube_block": {
+      "label": [
+        "立方体 边长{EDGE:g} m（建模单位换算后 {A:g} mm）"
+      ],
+      "serves": [
+        "cube_compression"
+      ],
+      "build": "tree",
+      "model": "Cube",
+      "part": "Cube",
+      "expr": {
+        "A": "=edge * 1000.0",
+        "EDGE": "=edge"
+      },
+      "require": [
+        {
+          "when": "A <= 0.0",
+          "say": "立方体边长必须为正：edge={EDGE:g} m"
+        }
+      ],
+      "features": [
+        {
+          "op": "extrude",
+          "shape": "rect",
+          "plane": "front",
+          "w": "=A",
+          "h": "=A",
+          "x": 0.0,
+          "y": 0.0,
+          "depth": "=A",
+          "as": "block"
+        }
+      ],
+      "tree_name": "cube_{EDGE:g}m",
+      "volume": [
+        "=A * A * A"
+      ],
+      "bbox": "=[-A / 2.0, -A / 2.0, 0.0, A / 2.0, A / 2.0, A]",
+      "volume_tol_pct": 0.05,
+      "echo": {
+        "edge": "EDGE"
+      },
+      "title": "立方体",
+      "defaults": {
+        "edge": 1.0
+      }
+    },
+    "prism": {
+      "label": [
+        "多边形棱柱 {NPTS:d} 点 x 高{DEPTH:g} mm"
+      ],
+      "serves": [],
+      "build": "tree",
+      "model": "PrismTet",
+      "part": "Prism",
+      "expr": {
+        "DEPTH": "=depth",
+        "PP": "=profile"
+      },
+      "require": [
+        {
+          "when": "len(PP) < 3",
+          "say": "profile 至少要 3 个点，收到 {NPTS:d} 个"
+        },
+        {
+          "when": "DEPTH <= 0.0",
+          "say": "拉伸深度必须为正：depth={DEPTH:g}"
+        }
+      ],
+      "features": [
+        {
+          "op": "extrude",
+          "shape": "polygon",
+          "plane": "front",
+          "points": "=PP",
+          "depth": "=DEPTH",
+          "as": "body"
+        }
+      ],
+      "tree_name": "prism_{NPTS:d}pt",
+      "volume_of": "prism",
+      "bbox_of": "points",
+      "volume_tol_pct": 0.05,
+      "echo": {
+        "depth": "DEPTH"
+      },
+      "title": "多边形棱柱",
+      "derive": {
+        "NPTS": "=len(PP)"
+      },
+      "defaults": {
+        "depth": 10.0
+      }
+    },
+    "disc": {
+      "label": [
+        "实心圆柱 φ{DIA:g} x {DEPTH:g} mm"
+      ],
+      "serves": [],
+      "build": "tree",
+      "model": "CylTet",
+      "part": "Cylinder",
+      "expr": {
+        "R": "=diameter / 2.0",
+        "DIA": "=diameter",
+        "DEPTH": "=depth"
+      },
+      "require": [
+        {
+          "when": "R <= 0.0",
+          "say": "直径必须为正：diameter={DIA:g}"
+        },
+        {
+          "when": "DEPTH <= 0.0",
+          "say": "高度必须为正：depth={DEPTH:g}"
+        }
+      ],
+      "features": [
+        {
+          "op": "extrude",
+          "shape": "disc",
+          "plane": "front",
+          "r": "=R",
+          "depth": "=DEPTH",
+          "as": "body"
+        }
+      ],
+      "tree_name": "disc_{DIA:g}x{DEPTH:g}",
+      "volume": [
+        "=pi * R * R * DEPTH"
+      ],
+      "bbox": "=[-R, -R, 0.0, R, R, DEPTH]",
+      "volume_tol_pct": 0.05,
+      "echo": {
+        "diameter": "DIA",
+        "depth": "DEPTH"
+      },
+      "title": "实心圆柱",
+      "defaults": {
+        "diameter": 100.0,
+        "depth": 10.0
+      }
+    }
+  }
+}

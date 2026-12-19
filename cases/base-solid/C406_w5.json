@@ -1,0 +1,50 @@
+{
+ "id": "C406",
+ "family": "base-solid",
+ "why": "L 形支架 = 底板 100×80×15 + 竖板 15×80×75：两块必须真的相接",
+ "turns": [
+  {
+   "sentence": "建一块 100×80×15 的底板，一角在原点，占 x 0..100、y 0..80、z 0..15",
+   "expect": {
+    "volume_mm3": "=100*80*15",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     0,
+     0,
+     0,
+     100,
+     80,
+     15
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板的 x=0 那一端立一块 15×80 的竖板，占 x 0..15、z 15..90，与底板贴合成一个实体",
+   "expect": {
+    "volume_mm3": "=100*80*15 + 15*80*75",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     0,
+     0,
+     0,
+     100,
+     80,
+     90
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-015"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

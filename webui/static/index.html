@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAE Agent · Abaqus 2020</title>
+<link rel="stylesheet" href="/static/fonts.css?v=20261125a">
+<link rel="stylesheet" href="/static/style.css?v=20261217s6">
+<link rel="stylesheet" href="/static/workspace.css?v=20261217s6">
+</head>
+<body class="legacy">
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">CAE</span>
+      <span class="brand-text">CAE Agent <span class="sub">Abaqus 工作台</span></span>
+    </div>
+    <div class="status" id="status-wrap" title="Abaqus 桥连接状态（每 15 秒自动刷新）">
+      <span class="dot unknown" id="dot"></span>
+      <span id="status-text">连接中…</span>
+    </div>
+    <div class="status" id="sw-status-wrap" title="SolidWorks 桥状态（只有点「检查 SW」时才探测——探测会唤起 SolidWorks）">
+      <span class="dot unknown" id="sw-dot"></span>
+      <span id="sw-status-text">SW 未探测</span>
+    </div>
+    <div class="spacer"></div>
+    <a class="shell-link" href="/">返回工程工作台</a>
+    <button id="sw-panel-btn" class="ghost-btn" title="打开 / 收起 SolidWorks 建模面板">建模</button>
+    <button id="sw-gallery-btn" class="ghost-btn" title="已经成功建出来的案例（线框来自每轮的 STEP）">案例</button>
+    <button id="theme-btn" class="ghost-btn" title="切换深色 / 浅色">◐</button>
+  </header>
+
+  <div id="body-row">
+  <main id="log">
+    <div id="empty-state" class="empty">
+      <h2>开始一次仿真任务</h2>
+      <p>在下方输入任务，Agent 会在已打开的 Abaqus CAE 里建模、提交并读取结果；<br>
+      思考过程、工具调用与云图截图都会实时显示在这里。</p>
+      <p class="hint">需要 CAE 里已启动 <b>Plug-ins ▸ Abaqus MCP ▸ Start Socket Bridge</b>。</p>
+      <p class="hint">想先看它建过什么？点右上角 <b>案例</b>。</p>
+    </div>
+
+    <!-- The gallery: every session with a recorded turn and a STEP still on
+         disk, drawn from that file.  It is the same parser the modelling panel
+         uses, so a case cannot look better here than it does there. -->
+    <section id="sw-gallery" hidden>
+      <div class="gal-head">
+        <span class="gal-title">已成功建出的案例</span>
+        <span class="gal-sub">每个线框都来自那一轮导出的 solid.step</span>
+        <button id="sw-gallery-close" class="ghost-btn">×</button>
+      </div>
+      <div id="sw-gallery-list" class="gal-list"></div>
+    </section>
+  </main>
+
+  <!-- SolidWorks modelling panel (knife 20).  It is a sibling of the log, not
+       part of it: an Abaqus run and a modelling turn are two different jobs
+       over the same desk, and mixing their messages would make one look like
+       the other.  Hidden by default; the "建模" button in the top bar toggles. -->
+  <aside id="sw-panel" hidden>
+    <div class="sw-head">
+      <span class="sw-title">SolidWorks 建模</span>
+      <span class="sw-sub">一句话一轮 · 增量修改 / 安全重建 · 单一实体</span>
+      <button id="sw-close" class="ghost-btn" title="收起">×</button>
+    </div>
+
+    <div class="sw-row">
+      <select id="sw-sessions" title="已有会话（一个会话 = 一个零件）"></select>
+      <button id="sw-new" class="ghost-btn" title="新建会话">＋ 新建</button>
+      <button id="sw-refresh" class="ghost-btn" title="重新读取会话列表">↻</button>
+      <button id="sw-probe" class="ghost-btn" title="探测 SolidWorks 是否应答（会唤起 SolidWorks）">检查 SW</button>
+      <button id="sw-stop" class="ghost-btn" hidden title="取消正在进行的这一轮（建到一半就停，树不变）">停止</button>
+    </div>
+
+    <div class="sw-info" id="sw-info">还没有会话。点「＋ 新建」开一个零件。</div>
+
+    <!-- The part as the last turn actually exported it: an isometric wireframe
+         parsed from that turn's own solid.step by agent/step_wire.py.  It is a
+         picture of the file, not a rendering of the intent. -->
+    <div class="sw-view" id="sw-view" hidden>
+      <div id="sw-view-svg"></div>
+      <div class="sw-view-meta" id="sw-view-meta"></div>
+    </div>
+
+    <div class="sw-history" id="sw-history"></div>
+
+    <div class="sw-card" id="sw-plan-card" hidden></div>
+    <div class="sw-confirm" id="sw-confirm" hidden>
+      <button id="sw-approve" class="cf-btn ok">✓ 建</button>
+      <button id="sw-abort" class="cf-btn warn">⛔ 不建</button>
+      <span class="sw-hint" id="sw-confirm-hint"></span>
+    </div>
+
+    <div class="sw-result" id="sw-result" hidden></div>
+
+    <div class="sw-composer">
+      <textarea id="sw-input" rows="2"
+        placeholder="第一句，例如：建一个汽车悬架下控制臂（A型臂），大端套筒外径70mm、内径50mm、长90mm"></textarea>
+      <button id="sw-send" class="primary-btn">规划</button>
+    </div>
+    <div class="sw-foot">
+      <span id="sw-turn-note">几何闸门及独立 STEP 验证通过才落盘。</span>
+    </div>
+  </aside>
+  </div>
+
+  <footer id="composer">
+    <div id="chips">
+      <button class="chip" data-task="算个 1m 立方体静力">算个 1m 立方体静力</button>
+    </div>
+    <div class="input-row">
+      <textarea id="input" rows="1" placeholder="给 Agent 下任务…（Enter 发送，Shift+Enter 换行）"></textarea>
+      <button id="send" class="primary-btn">发送</button>
+      <button id="stop" class="danger-btn" hidden>停止</button>
+    </div>
+    <div class="composer-bar">
+      <!-- Knife 7/8: what this run did / skipped, plus the size of its one
+           request.  It sits with the composer, not on top of the answer, and
+           it only ever adds text a human reads -- it never feeds a number back
+           into a run. -->
+      <div id="ctx" hidden>
+        <button id="ctx-ring" class="ctx-ring" type="button" aria-label="上下文">
+          <svg class="ctx-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="ctx-track" cx="12" cy="12" r="9"></circle>
+            <circle class="ctx-arc" id="ctx-arc" cx="12" cy="12" r="9"></circle>
+          </svg>
+        </button>
+        <span class="ctx-brief" id="ctx-brief">上下文</span>
+        <div id="ctx-panel" class="ctx-panel" hidden>
+          <div class="ctx-title">上下文 · 这次运行做了什么 / 没做什么</div>
+          <div class="ctx-strong" id="ctx-headline">—</div>
+          <div id="ctx-body"></div>
+          <div class="ctx-foot" id="ctx-foot"></div>
+        </div>
+      </div>
+      <span class="spacer"></span>
+      <!-- Knife 14: the CAD pre-stage is opt-in, exactly like --cad on the CLI.
+           Unchecked because the published KT / L3 baselines were measured on the
+           scripted hex builder, and flipping the default would silently change
+           every number this repo has.  Ticking it means "build the solid in
+           SolidWorks and hand over one merged STEP", which the run then meshes
+           with first-order tetrahedra. -->
+      <label class="cad-toggle" title="在 SolidWorks 里建一个合并后的整体实体，导出 STEP 交给 Abaqus，用一阶四面体（C3D4）划分">
+        <input type="checkbox" id="cad-toggle" />
+        <span>CAD 交接件（SolidWorks → STEP → 一阶四面体）</span>
+      </label>
+      <span class="foot-note">本地服务 127.0.0.1 · 一次只运行一个任务 · 停止不会终止 CAE 中已提交的作业</span>
+    </div>
+  </footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+ "id": "C012",
+ "family": "base-solid",
+ "why": "方形板：矩形拉伸的最短形式，作为后续所有孔系案例的底座",
+ "turns": [
+  {
+   "sentence": "建一块 120×80×20 的平板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 192000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -60,
+     -40,
+     0,
+     60,
+     40,
+     20
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SW-003",
+  "SC-001"
+ ]
+}

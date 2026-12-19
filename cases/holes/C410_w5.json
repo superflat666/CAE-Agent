@@ -1,0 +1,69 @@
+{
+ "id": "C410",
+ "family": "holes",
+ "why": "板 150×100×25 上两个盲孔，深度不同（φ10×10 与 φ16×20）：盲孔不能贯穿",
+ "turns": [
+  {
+   "sentence": "建一块 150×100×25 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=150*100*25",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -75,
+     -50,
+     0,
+     75,
+     50,
+     25
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 x=-40 处从顶面挖一个 φ10、深 10 的盲孔（z 15..25）",
+   "expect": {
+    "volume_mm3": "=150*100*25 - pi*5**2*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -75,
+     -50,
+     0,
+     75,
+     50,
+     25
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "再在 x=40 处从顶面挖一个 φ16、深 20 的盲孔（z 5..25）",
+   "expect": {
+    "volume_mm3": "=150*100*25 - pi*5**2*10 - pi*8**2*20",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -75,
+     -50,
+     0,
+     75,
+     50,
+     25
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-029"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,17 @@
+{
+ "id": "C022",
+ "family": "base-solid",
+ "why": "装配体超出范围：必须走 gap 卡，不是硬建",
+ "turns": [
+  {
+   "sentence": "把这块板和另一个零件装配成装配体",
+   "expect": {
+    "intent": "gap",
+    "status": "gap"
+   }
+  }
+ ],
+ "cites": [
+  "knowledge/script_manual.md §15"
+ ]
+}

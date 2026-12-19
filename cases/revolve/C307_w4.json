@@ -1,0 +1,51 @@
+{
+ "id": "C307",
+ "family": "revolve",
+ "why": "轴上矩形环槽：回转切除，轮廓同样必须在含轴线的平面里",
+ "turns": [
+  {
+   "sentence": "做一根 φ60×100 的实心圆柱，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*30**2*100",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     100
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在圆柱外圆中间开一圈矩形环槽，槽宽 12mm、径向深 6mm，槽中心在 z=50",
+   "expect": {
+    "volume_mm3": "=pi*30**2*100 - pi*30**2*12 + pi*24**2*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     100
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "exercises": [
+  "F2"
+ ],
+ "cites": [
+  "SC-015",
+  "SW-035"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave4_cases.py",
+ "derivation_note": "矩形环槽 = 切掉一段 φ60×12、补回一段 φ48×12，解析解严格：pi*30^2*100 - pi*30^2*12 + pi*24^2*12。SC-015 的 V 形槽（71326.72）要用三角形积分，这里故意改成矩形，让期望值可以一眼核对。"
+}

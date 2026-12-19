@@ -1,0 +1,31 @@
+{
+ "id": "C212",
+ "family": "revolve",
+ "why": "阶梯轴 φ16×25、φ24×35、φ32×40，总长 100：一个回转轮廓里画全部段",
+ "turns": [
+  {
+   "sentence": "做一根阶梯轴：φ16×25、φ24×35、φ32×40，总长 100mm，从 z=0 开始，小端在下",
+   "expect": {
+    "volume_mm3": "=pi*8**2*25 + pi*12**2*35 + pi*16**2*40",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -16.0,
+     -16.0,
+     0,
+     16.0,
+     16.0,
+     100
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-012",
+  "SW-035"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "每段是 pi*r^2*L，段与段只共享一个端面（零体积重叠），所以体积直接相加。bbox 的半径取最大那段。"
+}

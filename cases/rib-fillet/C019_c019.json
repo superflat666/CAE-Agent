@@ -1,0 +1,39 @@
+{
+ "id": "C019",
+ "family": "rib-fillet",
+ "why": "倒角（SC-008 的倒角面）：体积极小，闸门看不见，判据是特征树增量",
+ "turns": [
+  {
+   "sentence": "建一个 40×20×10 的方块，中心在 x=10",
+   "expect": {
+    "volume_mm3": 8000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -10,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "sentence": "给这个方块的四条竖棱倒 2mm×45° 的角",
+   "expect": {
+    "exec": "either",
+    "status": "built",
+    "bodies": 1,
+    "steps_min": 2
+   }
+  }
+ ],
+ "cites": [
+  "SW-032",
+  "SC-008"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（倒角/圆角体积变化 < 0.5%，见 SW-048）",
+ "known_issue": "T2: the model's own step table has 9 chamfer steps and step 9 failed with 'Chamfer failed: no edge selected. Select edges first (execute_python + Edge.Select4), then call chamfer_edges.' -- the edge selection it generated did not land on the fourth edge. The turn is honest about it (the build reports the failing step), but the request is one sentence about four vertical edges. Measured 2026-11-17 (run 20261117_173624)."
+}

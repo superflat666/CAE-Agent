@@ -1,0 +1,940 @@
+{
+  "version": 7,
+  "_comment": "Phase-5 workflow station table (knife 1 skeleton, knife 3 packages, knife 3.5 verification/reproducibility, knife 3.6 unit-response criteria, knife 4 failure routing + repair ladders, knife 10 judging-metric change) - single source of truth for node metadata, task packages, verification ladders, N4b mesh presets and repair ladders. Node BODIES live in agent/workflow.py; kind/role/name drive node.enter events and the harness role per station; tasks.<t>.names / .package drive model-part-instance naming and package-scoped CODE keys; tasks.<t>.workflow_only=true means the loop engine refuses that task type (rc 4). Retry caps and poll constants are read from here so tuning never touches code. Retry caps since knife 5 include the revise loop's three separate budgets (revise / patch_fail / noop) -- they must stay separate or a model hiccup spends the reviewer's edit budget. knowledge_dir=null means <repo>/knowledge (override: CAE_AGENT_KNOWLEDGE_DIR); the knowledge base is display-only and must never feed a criteria or a recipe. Roles must exist in harness_policy.json ('roles'). tasks.<t>.verification declares the L0..L4 claim level (agent/verification.py owns the semantics). The failure needle table and the classification ORDER deliberately do NOT live here: agent/failure_modes.py owns them. Needles are evidence vocabulary that has to stay next to its provenance comment, and the order is a correctness invariant -- a configurable order would let an operator reconfigure the knife-3 'completed job routed as a convergence failure' bug back in. Knife 10 (version 7): cube_compression.mesh_study.primary moved max_mises_Pa -> max_U_m and the cube preset was flagged calibrated; both are data changes, so the judging code did not move.",
+  "engine_default": "loop",
+  "retry_caps": {
+    "parse": 2,
+    "mesh": 3,
+    "solve": 2,
+    "revise": 2,
+    "patch_fail": 3,
+    "noop": 2,
+    "rebuild": 1,
+    "level_solve": 2,
+    "family_solve": 5,
+    "family_restart": 1
+  },
+  "job_memory_mb": 2048,
+  "level_lock_wait_s": 8,
+  "job_memory_mb_max": 6144,
+  "knowledge_dir": null,
+  "job_num_cpus": 1,
+  "job_num_domains": 1,
+  "archive": {
+    "job_exts": [
+      ".odb",
+      ".sta",
+      ".msg",
+      ".log",
+      ".dat",
+      ".inp",
+      ".com",
+      ".ipm",
+      ".prt",
+      ".sim"
+    ],
+    "sha256_max_bytes": 67108864,
+    "scratch_note": "deliberately NOT listed: .lck .cid .mdl .stt .simlog .023 *.SMABulk -- solver scratch that may or may not exist when N11 runs"
+  },
+  "poll": {
+    "interval_s": 2.5,
+    "timeout_s": 900.0,
+    "sta_tail": 25,
+    "msg_tail": 60,
+    "log_tail": 20,
+    "log_poll_tail": 40,
+    "startup_grace_s": 15.0,
+    "log_every_n": 4,
+    "odb_retries": 6,
+    "odb_retry_wait_s": 3.0,
+    "stall_window_s": 240.0,
+    "stall_min_polls": 8,
+    "stall_read_every_n": 2,
+    "max_polls": 4000,
+    "bridge_log_stale_s": 600.0,
+    "stall_note": "A stall needs .sta AND .msg AND .log byte counts to stay frozen for stall_window_s while .lck is still held, AND the triple must have MOVED at least once first (ever_grew). The last clause is what makes the rule safe: a single-increment linear-static solve writes almost nothing from start to finish, so a frozen triple is its NORMAL state. Measured 2026-11-03 (runs/2026-11-03_knife13): M3 costs 45 s at 15,996 elements, 83 s at 31,062, 131 s at 28,511 and 208 s at 36,630 -- the last one sat frozen for its whole solve and the old 180 s window killed it at 183 s, after which .sta printed THE ANALYSIS HAS COMPLETED SUCCESSFULLY. So the two numbers now answer different questions: stall_window_s (240 s) is the patience for a job that DID show progress and then stopped, and timeout_s (900 s) is the outer bound for a job that never shows progress at all. The old '13-15 s solve, window = 0.6x timeout' assumption was true only for the 15,996-element calibration mesh and is off by 16x for the largest one."
+  },
+  "preflight": {
+    "require_mesh_pass": true,
+    "require_bc": true,
+    "memory_headroom_ratio": 0.25,
+    "on_memory_unknown": "warn",
+    "note": "Recorded for the audit trail, never used to refuse a submit: physical memory is not knowable from the host with enough confidence to judge, and refusing an oversized request at N6 would make the memory route of N8 unreachable (knife 4 acceptance R3 depends on reaching it). Same reasoning as mesh_quality.geom_deviation.judge=false -- if you do not know, do not guess."
+  },
+  "repair": {
+    "log_limit": 20,
+    "note": "Each kind owns an ORDERED ladder. The rung is picked by index (1-based retry counter), so retunes are data, not code. Actions are declared in agent/failure_modes.py ACTIONS and an unknown one raises at load time rather than silently doing nothing.",
+    "mesh": {
+      "steps": [
+        {
+          "action": "preset",
+          "to": "sweep_hex_quarter",
+          "why": "return to the verified recipe (SWEEP + ADVANCING_FRONT, arc-graded, seed 3.0/0.8): a coarse or un-graded attempt was the defect, so the repair is to restore the recipe that carries the calibration"
+        },
+        {
+          "action": "seed_scale",
+          "seed": 0.7,
+          "arc": 0.7,
+          "why": "one refinement step below the verified recipe; the calibrated signature no longer applies and N9 will say so"
+        },
+        {
+          "action": "none",
+          "why": "budget spent: nothing left that is not a guess"
+        }
+      ]
+    },
+    "convergence": {
+      "steps": [
+        {
+          "action": "step_control",
+          "initial_inc": 0.05,
+          "min_inc": 1e-08,
+          "stabilize": true,
+          "why": "cut the initial increment and switch on automatic stabilization in place (never rebuild Step-1: the name already exists and re-creating it raises)"
+        },
+        {
+          "action": "preset",
+          "to": "sweep_hex_quarter_c3d8r",
+          "why": "first-order family as a last resort; the C3D20R KT calibration is invalidated by the family change"
+        },
+        {
+          "action": "none",
+          "why": "budget spent"
+        }
+      ]
+    },
+    "memory": {
+      "note": "Lower the request, never raise it: this is a shared workstation, and a bigger request is exactly what made pre.exe fail while CAE held 23.6 GB (2026-10-26). The old ladder's first rung repeated the policy value (a no-op) and its second rung was the only real attempt. job_memory_mb_max clamps any value an action or a human sets.",
+      "steps": [
+        {
+          "action": "memory_mb",
+          "value": 1024,
+          "why": "halve the absolute request: if the ask was above what the machine could honour, half of it usually fits"
+        },
+        {
+          "action": "memory_mb",
+          "value": 512,
+          "why": "one more step down; below this the solver has no room to start"
+        },
+        {
+          "action": "none",
+          "why": "budget spent: the machine is out of memory, and only a human can free it"
+        }
+      ]
+    },
+    "license": {
+      "steps": [
+        {
+          "action": "wait",
+          "seconds": 5.0,
+          "why": "token queue: wait once, then resubmit unchanged (no parameter is at fault)"
+        },
+        {
+          "action": "none",
+          "why": "a queue can last hours; a human decides"
+        }
+      ]
+    },
+    "driver": {
+      "steps": [
+        {
+          "action": "none",
+          "why": "clean + resubmit is the whole repair: the solver never started, so no parameter is at fault"
+        }
+      ]
+    },
+    "silent": {
+      "steps": [
+        {
+          "action": "none",
+          "why": "clean + resubmit is the whole repair: the process wrote nothing, so there is nothing to retune"
+        }
+      ]
+    }
+  },
+  "tasks": {
+    "cube_compression": {
+      "package": "cube",
+      "workflow_only": false,
+      "names": {
+        "model": "CubeAgent",
+        "part": "Cube",
+        "instance": "Cube-1",
+        "job": "CubeAgent"
+      },
+      "readback": {
+        "part": {
+          "cells": 1,
+          "faces": 6,
+          "vertices": 8
+        },
+        "assembly": {
+          "bottom_faces": 1,
+          "top_faces": 1
+        }
+      },
+      "mesh_gate": true,
+      "mesh_preset": "cube_structured_hex",
+      "mesh_levels": [
+        {
+          "tag": "M1",
+          "seed_scale": 1.0,
+          "expected_elements": 64,
+          "reference": true
+        },
+        {
+          "tag": "M2",
+          "seed_scale": 0.6666666667,
+          "expected_elements": 216
+        },
+        {
+          "tag": "M3",
+          "seed_scale": 0.4444444444,
+          "expected_elements": 729
+        }
+      ],
+      "mesh_study": {
+        "h_dim": 3,
+        "r_tol": 0.1,
+        "order_range": [
+          0.5,
+          3.0
+        ],
+        "order_min_trusted": 1.4,
+        "safety": 1.25,
+        "primary": "max_U_m",
+        "bands": {
+          "max_mises_Pa": 0.05,
+          "max_U_m": 0.02
+        },
+        "band_rationale": "5% on the peak MISES is an a-priori band: the cube is a 64-element verification model whose peak sits on an edge, and a peak stress always converges slower than a displacement. U gets 2% because a displacement converges an order faster. Both are bands on the DISTANCE between the finest value and the three-point extrapolation, not on the distance to the calibration reference -- that comparison is the criteria's job. Still to be confirmed against the first real three-level run; if the measured distance is far below 5% the band is loose rather than wrong, and tightening it is a separate decision.",
+        "primary_rationale": "Knife 10 changed the judging metric, not the physics.  Measured on the three real levels (64/216/729): peak MISES 10.684 / 12.134 / 13.921 MPa -- every refinement moves the peak further, because the fixed-bottom corner is a stress concentration and the peak has no continuum limit.  Displacement over the same levels converges (p=1.4810, three-point 4.7753e-05, 0.08 percent from the finest) and lands 0.28 percent from the analytic p*L/E anchor.  Until knife 10 the primary was MISES, and the consequence was a criterion with no discriminating power: every three-level cube run reported rc=6 'diverging', so a run that was wrong and a run that was right produced the same exit code.  MISES is still measured, still replayed and still printed -- it is now a reported number rather than the number the pass/fail decision hangs on.  Re-judging the SAME recorded levels with primary=max_U_m flips HARD_FAIL to PASS (evidence: runs/2026-10-28_knife10/_p1_primary_probe.py), so this is a relabelling of which question the run answers, not a change to any computation.",
+        "primary_rationale_zh": "这一刀换的是判据，不是物理。三档实测（64/216/729）峰值 MISES 是 10.684 / 12.134 / 13.921 MPa：每加密一次峰值就更高，因为固定底边的角点有应力集中，峰值没有连续极限。同一批网格的位移是收敛的（p=1.4810，三点外推 4.7753e-05，离最细档 0.08%），离解析锚点 p·L/E 只有 0.28%。刀 10 之前判据取 MISES，后果是这条判据没有分辨力：每次三档运行都判发散、退出码 6，于是「算错了」和「算对了」给同一个退出码。MISES 仍然测、仍然过双通道、仍然印在报告里，只是不再承担判定。用同一批记录数据把主判据换成位移，结论从 HARD_FAIL 翻成 PASS（证据 runs/2026-10-28_knife10/_p1_primary_probe.py）——所以这是「这一单回答哪个问题」的改动，不是任何计算的改动。"
+      },
+      "metrics": {
+        "primary": {
+          "key": "max_U_m",
+          "expect": "expect_u",
+          "label": "max |U|",
+          "unit": "m"
+        },
+        "secondary": {
+          "key": "max_mises_Pa",
+          "expect": "expect_mises",
+          "label": "max MISES",
+          "unit": "Pa"
+        }
+      },
+      "verification": {
+        "target_level": 3,
+        "target_note": "knife 10: 2 -> 3.  The cube now has an analytical third-party anchor (task_spec.CALIBRATION[0.30].provenance.third_party, kind=analytical, |u3| = p*L/E, 1 percent band) and the judging metric is the displacement that anchor describes, so L3 is reachable in principle.  Knife 7 had set this to 2 with the note 'was 3, which the run could never reach' -- correct at the time: the reference carried no anchor kind and L3 always answered 'no independent anchor'.  Target 3 is a claim about reachability, not a promise that it is reached: the acceptance run must show L3 achieved with the measured relative difference printed.",
+        "levels": {
+          "L1": {
+            "enabled": true,
+            "rel_tol": 1e-06,
+            "set": "BOTTOM",
+            "component": "RF3",
+            "note": "sum RF3 on the fixed bottom face must cancel pressure*edge*edge",
+            "load_dir": "compression -Z",
+            "sign_note": "the reaction is the negative of the applied load; workflow._l1_load_sign derives it per task package"
+          },
+          "L2": {
+            "enabled": true,
+            "source": "runtime_three_level",
+            "note": "knife 7: no longer waived.  The run itself meshes and solves three levels of one family and agent/mesh_study.py judges the trend -- the same function the offline replay script calls, so an in-run PASS and a replay PASS cannot disagree.  Two reasons the waiver had to go: a three-level study needs nothing from agent/verification/ (the old reason 'no mesh family to converge' stopped applying when the cube got levels), and a waiver never counts as achieved, so the chain could not reach L2 through it either."
+          },
+          "L3": {
+            "enabled": true,
+            "requires_provenance": [
+              "analytical",
+              "literature"
+            ]
+          },
+          "L4": {
+            "enabled": true,
+            "rel_tol": 1e-06,
+            "timeout_s": 120,
+            "abaqus_bat": "",
+            "script": "scripts/extract_results.py",
+            "items": [
+              {
+                "key": "max_mises_Pa",
+                "bypass": [
+                  "MISES_IP_MAX",
+                  "value"
+                ]
+              },
+              {
+                "key": "max_U_m",
+                "bypass": [
+                  "U_MAG_MAX",
+                  "value"
+                ]
+              }
+            ],
+            "on_mismatch": "deviation",
+            "on_unavailable": "cap"
+          }
+        }
+      },
+      "description": "Linear-static compression of a solid cube; the node bodies replay the phase-3 playbook chunks verbatim, so the ODB is bit-identical to the loop engine."
+    },
+    "plate_hole": {
+      "package": "plate_hole_hex",
+      "workflow_only": true,
+      "names": {
+        "model": "PlateHoleHex",
+        "part": "Plate",
+        "instance": "Plate-1",
+        "job": "PlateHoleHex"
+      },
+      "units": "mm / N / MPa",
+      "job_desc": "PlateHoleHex: 300x200x10 mm steel plate, central hole d=20 mm, 10 MPa tension",
+      "mesh_preset": "sweep_hex_quarter",
+      "mesh_gate": true,
+      "families": {
+        "tet": {
+          "names": {
+            "model": "PlateHoleTet",
+            "part": "Plate",
+            "instance": "Plate-1",
+            "job": "PlateHoleTet"
+          },
+          "job_desc": "PlateHoleTet: imported STEP quarter plate 150x100x10 mm with R10 hole, free 4-node tetrahedra, 10 MPa tension",
+          "mesh_preset": "free_tet_quarter",
+          "mesh_levels": [
+            {
+              "tag": "M1",
+              "seed_scale": 1.0666666667,
+              "arc_scale": 1.0666666667,
+              "expected_elements": 40453,
+              "note": "MEASURED 2026-11-05 on the imported STEP (seed 3.2 / arc 0.8533, P0_PROBE.md section 3): 40,453 elements / 8,757 nodes, worst ASPECT_RATIO 4.22. Free tet meshing has no staircase on this solid -- the same seed reproduces the same count to the element -- so the declared scale IS the measurement, and the 15% drift warning in N5a is a real reproducibility check rather than a decorative one."
+            },
+            {
+              "tag": "M2",
+              "seed_scale": 0.8666666667,
+              "arc_scale": 0.8666666667,
+              "expected_elements": 75703,
+              "reference": true,
+              "note": "seed 2.6 / arc 0.6933 -> 75,703 elements / 15,728 nodes, worst ASPECT_RATIO 4.25. NOT a calibrated reference: the KT criteria in the task card and the L3 anchor were both measured on the C3D20R board (7092 elements). This level is 'the middle of the ladder', and the calibration check says so out loud (element shape TET)."
+            },
+            {
+              "tag": "M3",
+              "seed_scale": 0.6666666667,
+              "arc_scale": 0.6666666667,
+              "expected_elements": 154742,
+              "note": "seed 2.0 / arc 0.5333 -> 154,742 elements / 30,906 nodes, worst ASPECT_RATIO 5.34 (above the 5.0 pass mark, below the 10.0 fail mark: a WARNING, which is why the mesh gate still reports 0 failed). Solves in 26 s, so the finest level is not the budget driver it would be for hex."
+            }
+          ],
+          "mesh_level_targets": null,
+          "mesh_study": {
+            "h_dim": 3,
+            "r_tol": 0.1,
+            "order_range": [
+              0.5,
+              3.0
+            ],
+            "order_min_trusted": 0.7,
+            "safety": 1.25,
+            "primary": "KT_gross",
+            "bands": {
+              "KT_gross": 0.03,
+              "U3_MIN_mm": 0.02
+            },
+            "measured_ratios": {
+              "r1": 1.232,
+              "r2": 1.269,
+              "spread": 0.03,
+              "note": "computed from the measured P0 counts with h = N^(-1/3): (75703/40453)^(1/3) = 1.232 and (154742/75703)^(1/3) = 1.269, i.e. 3.0% apart against the 10% gate. The LADDER is usable; what it produced is not -- see KNIFE14_REPORT.md for the KT sequence and the diverging verdict."
+            },
+            "why_tet_differs": "Three values differ from the hex block, each for a stated reason and nothing else. (1) h_dim 2 -> 3: the hex board refines IN-PLANE only (the thickness keeps its two layers, t/W=0.05), so N ~ h^-2; a FREE tet seed refines all three directions, so N ~ h^-3. Judging the tet counts with h_dim=2 gives r=1.368/1.430, which looks like a 4.5% spread -- a ratio computed from the wrong exponent. (2) order_min_trusted 1.4 -> 0.7: C3D4 is FIRST order, so the theoretical p is 1.0, and this repo's rule for the trust floor is 70% of the ideal (that is where 1.4 comes from on a second-order family). Keeping 1.4 would declare every honest first-order extrapolation untrustworthy. (3) mesh_level_targets null: the hex count ratios (0.5004 / 2.2555) describe the hex staircase of a 300x200 board; aiming tet levels at them would move the seeds away from the three counts P0 actually measured. bands, r_tol, safety and primary are byte-identical to the hex block -- the thresholds did not move."
+          },
+          "description": "Knife 14: the same quarter plate, built in SolidWorks, merged to one solid, exported as STEP, imported, and meshed with free first-order tetrahedra (FREE + DEFAULT + TET + C3D4). Selected automatically when the request carries step_file; a parametrised request keeps the hex ladder above."
+        }
+      },
+      "mesh_levels": [
+        {
+          "tag": "M1",
+          "seed_scale": 1.3166666667,
+          "arc_scale": 1.3166666667,
+          "expected_elements": 3549,
+          "note": "measured 2026-10-28 (seed 3.95 / arc 1.053): 3549 elements. The nominal 1.3 that looked natural from seed x1.3 gave 3834 and made the two refinement ratios 1.36 / 1.50 -- 9.4% apart, one bad day from failing the 10% consistency check. Element count is a staircase here (3.90 -> 3834, 3.95..4.00 -> 3549, 4.05 -> 2314), so the level is pinned to a measured step, not to a formula."
+        },
+        {
+          "tag": "M2",
+          "seed_scale": 1.0,
+          "arc_scale": 1.0,
+          "expected_elements": 7092,
+          "reference": true,
+          "note": "the calibrated mesh: seed 3.0 / arc 0.8 -> 7092 elements, KT_gross 3.0110533. This level carries the criteria, because the reference value was measured on it."
+        },
+        {
+          "tag": "M3",
+          "seed_scale": 0.7933333333,
+          "arc_scale": 0.7933333333,
+          "expected_elements": 15996,
+          "note": "measured 2026-10-28 (seed 2.38 / arc 0.6347): 15996 elements. Again a staircase (2.30 -> 15528, 2.35 -> 15076, 2.38 -> 15996), and NOT the 15957 that 1/seed^2 predicted -- the hole-arc seed and the part seed do not coarsen independently."
+        }
+      ],
+      "mesh_level_targets": {
+        "anchor": "M2",
+        "count_ratio": {
+          "M1": 0.5004230118,
+          "M3": 2.2554991544
+        },
+        "count_tol": 0.035,
+        "max_probes": 4,
+        "scale_band": [
+          0.25,
+          4.0
+        ],
+        "round2": {
+          "rule": "coarsen_coarse_side",
+          "r_min_usable": 1.2,
+          "why": "knife 13. Round 2 may only move the COARSEST level; the reference (M2) and the finest (M3) never move. M3 is where the criterion value comes from, so coarsening it trades resolution for a formula precondition -- measured 2026-10-29: dropping M3 from 28,152 to 21,384 did make the ratios agree (11.6% -> 1.8%) and the order then came out 4.25, outside the plausible range, i.e. the coarser triple could not establish an order either, so the price was paid and the verdict did not change. M1 costs nothing: the criterion reads the finest level (or the three-point extrapolation), and the coarse level only supplies the third point of the order formula. The old rule was therefore half right -- refusing to coarsen M3 stays (correct), but it also refused to coarsen M1 (wrong), which held every off-calibration board at NOT_ENOUGH for a reason that cost nothing to fix. Projected on the 350x300 board: the target becomes N2/r2^2 = 5,796 and the nearest step on its staircase is 4,736, i.e. r=1.642/1.485 (9.6% spread) with M2 and M3 untouched -- inside the 10% gate, though with little margin. r_min_usable bounds the noise: p = ln|d21/d32| / ln(r), so r=1.2 (ln r=0.182) is 2.1x more sensitive than the calibration board's 0.376, and below that the order is dominated by discretisation noise -- saying 'not judgeable' is then the honest answer."
+        },
+        "why": "knife 12b: the level multipliers above were MEASURED onto this board's element-count staircase (3.90->3834, 3.95..4.00->3549, 4.05->2314), so they describe this geometry and no other. On a 350x300 d=30 board the very same multipliers produced r=1.313/1.467 (10.5% apart) and the study declined to compute an order. These targets restate the calibration as COUNT ratios to the reference level (3549/7092, 15996/7092) because a count ratio transfers between geometries while a seed ratio does not. The reference level never moves -- its seed carries the published KT -- and on this board the targets are already met, so the resolved levels are bit-identical to the declared ones. count_tol is bounded by r_tol, not chosen: a count error of t moves the ratio spread by ~t, and the calibration pair already sits 5.87% apart against 10%, so 3.5% leaves 0.7 points of margin while 5% would let a 'hit' fail the next gate. Everything here is optional: a task without this block (the cube) keeps its declared multipliers untouched.",
+        "provenance": "runs/2026-10-28_knife7 (calibration counts 3549/7092/15996) + runs/2026-10-28_webui/Run_150124 (the 350x300 d=30 failure that motivated it)"
+      },
+      "mesh_study": {
+        "h_dim": 2,
+        "r_tol": 0.1,
+        "order_range": [
+          0.5,
+          3.0
+        ],
+        "order_min_trusted": 1.4,
+        "safety": 1.25,
+        "primary": "KT_gross",
+        "bands": {
+          "KT_gross": 0.03,
+          "U3_MIN_mm": 0.02
+        },
+        "band_rationale": "Same numbers the two-level evidence used (KT 3%, U3 2%): the peak at a hole edge converges far slower than a displacement. The band now applies to the distance between the finest value and the three-point extrapolation, so it answers 'is the finest mesh grid-independent enough to quote', which the old rel_diff could not ask.",
+        "measured_ratios": {
+          "r1": 1.413616,
+          "r2": 1.501832,
+          "spread": 0.058739,
+          "note": "recomputed from the measured element counts; the 10 percent check passes with a 5.9 percent spread"
+        }
+      },
+      "metrics": {
+        "primary": {
+          "key": "KT_gross",
+          "expect": "expect_kt",
+          "label": "KT_gross",
+          "unit": "-"
+        },
+        "secondary": {
+          "key": "U3_MIN_mm",
+          "expect": "expect_u3",
+          "label": "U3_MIN",
+          "unit": "mm"
+        }
+      },
+      "verification": {
+        "target_level": 4,
+        "levels": {
+          "L1": {
+            "enabled": true,
+            "rel_tol": 1e-06,
+            "set": "SYM_X",
+            "component": "RF1",
+            "note": "sum RF1 on the symmetry face must cancel sigma*(W/2)*t",
+            "load_dir": "tension +X",
+            "sign_note": "the reaction is the negative of the applied load; workflow._l1_load_sign derives it per task package"
+          },
+          "L2": {
+            "enabled": true,
+            "source": "runtime_three_level",
+            "tol_source": "tasks.plate_hole.mesh_study.bands",
+            "note": "knife 7: the 2%/3% tolerance pair and its rationale moved to mesh_study.bands -- one place owns 'how far is too far', and it is the same place that computes the distance.  This block used to name a pre-computed evidence JSON with a two-mesh relative difference; that study is now re-run inside every job (three levels), so the file is kept only as the legacy calibration record and read by nothing at run time.",
+            "legacy_evidence": "agent/verification/convergence_plate_hole_300x200x10_d20_s3_a0.8.json",
+            "legacy_evidence_status": "superseded by the in-run three-level study (knife 7); the numbers inside it are still the reference for the M2 calibration point"
+          },
+          "L3": {
+            "enabled": true,
+            "requires_provenance": [
+              "analytical",
+              "literature"
+            ]
+          },
+          "L4": {
+            "enabled": true,
+            "rel_tol": 1e-06,
+            "timeout_s": 120,
+            "abaqus_bat": "",
+            "script": "scripts/extract_results.py",
+            "items": [
+              {
+                "key": "KT_gross",
+                "bypass": [
+                  "KT",
+                  "kt_gross"
+                ]
+              },
+              {
+                "key": "U3_MIN_mm",
+                "bypass": [
+                  "U3_MIN",
+                  "value"
+                ]
+              }
+            ],
+            "on_mismatch": "deviation",
+            "on_unavailable": "cap"
+          }
+        }
+      },
+      "readback": {
+        "part": {
+          "cells": 1,
+          "faces": 7,
+          "vertices": 10,
+          "edges": 15
+        },
+        "assembly": {
+          "symx_faces": 1,
+          "symy_faces": 1,
+          "end_faces": 1,
+          "hole_faces": 1,
+          "pt_zfix_verts": 1
+        }
+      },
+      "description": "Quarter-symmetry plate with a central hole, all-hex C3D20R. workflow_only=true: the node bodies own the recipe (scripted chunks, zero-partition SWEEP + ADVANCING_FRONT), so requesting it with the loop engine is refused (rc 4) rather than approximated."
+    },
+    "shell_cyl": {
+      "package": "shell_s4r",
+      "workflow_only": true,
+      "names": {
+        "model": "ShellCylS4R",
+        "part": "Shell",
+        "instance": "Shell-1",
+        "job": "ShellCylS4R"
+      },
+      "units": "mm / N / MPa",
+      "job_desc": "ShellCylS4R: D1000 x H500 x t2.5 mm aluminium tube, S4R shell on the mid-surface, 1 MPa axial compression",
+      "mesh_preset": "shell_s4r_cyl",
+      "mesh_gate": true,
+      "metrics": {
+        "primary": {
+          "key": "MISES_IP_MAX_MPa",
+          "expect": "expect_mises",
+          "label": "MISES_IP_MAX",
+          "unit": "MPa"
+        },
+        "secondary": {
+          "key": "U3_MIN_mm",
+          "expect": "expect_u3",
+          "label": "U3_MIN",
+          "unit": "mm"
+        }
+      },
+      "verification": {
+        "target_level": 3,
+        "calibration_shape": "ANY",
+        "calibration_why": "the reference is a CLOSED-FORM solution (u3=p*H/E, Mises=p, sumRF3=p*A), not a number measured on one mesh. It therefore has no element shape to reproduce -- requiring HEX would reject the only correct discretisation for a 2.5 mm wall. The preset is still flagged calibrated because this exact recipe is where the analytic agreement was verified (residual 6.7e-5 at seed 20).",
+        "levels": {
+          "L1": {
+            "enabled": true,
+            "rel_tol": 1e-05,
+            "set": "BOT_NODES",
+            "component": "RF3",
+            "note": "the sum of RF3 over the restrained bottom ring must cancel the applied axial load p*2*pi*R_mid*t.  The relaxation from 1e-6 to 1e-5 is not a facet effect and not a solver tolerance: it is the PRECISION OF THE .inp TEXT, and it was measured (knife 17, 2026-11-09).  This is the only family that turns a line load into per-node forces, so it is the only one where the writer's formatting lands inside L1.  The chunk applies cf3 = -p*A/n per node; Abaqus writes that as 6 significant digits, so the printed number -- not the computed one -- is what the solver integrates.  Two seeds of the same physical model, both measured: n=157 writes 49.900297324 -> '49.9003' (rel 5.4e-8) and PASSES 1e-6; n=627 writes 12.494970781 -> '12.495' (rel 2.3e-6) and FAILS 1e-6.  That is a seed-dependent verdict on identical physics, which is what made it a bug.  The proof that the text is the source of truth is arithmetic rather than opinion: 627*12.495 = 7834.365 and the measured RF3_SUM was 7834.364992 (1e-9 apart, i.e. solver round-off), while the analytic total is 7834.346680.  6 significant digits bound the residual at 5e-6 relative for any mantissa, so 1e-5 holds for every seed -- unlike 1e-6, which held only for the seeds that happened to round well.  The polygon facet effect (1.1%, a chord replacing an arc) is NOT in this number and never was: it shows up once in u3 and Mises at 0.0067%, and L3's 0.5% band is 75x wider than that.",
+            "load_dir": "compression -Z",
+            "sign_note": "reaction on the fixed ring is the negative of the applied load; workflow._l1_load_sign derives it per task package"
+          },
+          "L2": {
+            "enabled": false,
+            "waiver": "WAIVED, not achieved: a three-level study would buy nothing here and cost a wrong verdict. (1) The field is uniform uniaxial compression, which a constant-strain element reproduces EXACTLY, so the three levels agree to ~1e-8; mesh_study reads amp_rel <= 1e-9 as 'constant' and downgrades the run to SUSPECT -- i.e. the correct model would be reported as suspicious. (2) A 2.5 mm wall needs 3 element layers to resolve through-thickness behaviour, which at 0.83 mm seeds means ~7.6e7 tetrahedra; every seed inside the budget is thinner than one layer, so the levels would differ by element quality, not by discretisation error. (3) The L3 anchor is analytic and holds pointwise, so grid independence is not what the PASS rests on."
+          },
+          "L3": {
+            "enabled": true,
+            "requires_provenance": [
+              "analytical",
+              "literature"
+            ],
+            "measured_source": "single_level",
+            "note": "there is no level loop, so the L3 'measured' side comes from the single run (workflow._verification_summary falls back to the reference metrics and tags it [single_level])"
+          },
+          "L4": {
+            "enabled": true,
+            "rel_tol": 1e-06,
+            "timeout_s": 120,
+            "abaqus_bat": "",
+            "script": "scripts/extract_results.py",
+            "items": [
+              {
+                "key": "MISES_IP_MAX_MPa",
+                "bypass": [
+                  "MISES_IP_MAX",
+                  "value"
+                ]
+              },
+              {
+                "key": "U3_MIN_mm",
+                "bypass": [
+                  "U3_MIN",
+                  "value"
+                ]
+              }
+            ],
+            "on_mismatch": "deviation",
+            "on_unavailable": "cap"
+          }
+        }
+      },
+  "readback": {
+    "part": {
+      "cells": 0,
+      "faces": 1,
+      "edges": 2
+    },
+    "assembly": {
+      "top_edges": 1,
+      "bot_edges": 1
+    }
+  },
+      "description": "Thin-wall circular tube, shell elements on the mid-surface. Knife 17. The geometry comes from the CAD stage as a merged solid STEP (so the 'one solid' requirement is checked on the real file), but the ANALYSIS model is a mid-surface revolution built from the spec: a shell has no thickness to import, and deriving it from the same spec keeps the two geometries tied by area*t == solid volume. No mesh_levels block: this package runs ONE mesh, by design -- see verification.levels.L2.waiver."
+    }
+  },
+  "n4b_presets_note": "Optional per-preset fields (all defaulted, so older presets are untouched): seed_scale / arc_scale multiply the spec seeds, arc_refine=false seeds the hole edges at the global size (no local refinement), elem_shape feeds the @@SHAPE@@ token, calibrated means the L3 anchor and L2 evidence were measured on that exact recipe. Presets whose key starts with inject_ exist ONLY for failure-injection runs; shipped task entries must never point at one (a selftest asserts this). This note lives outside n4b_presets so that iterating the preset table never yields a non-preset key.",
+  "n4b_presets": {
+    "cube_structured_hex": {
+      "technique": "STRUCTURED",
+      "algorithm": "DEFAULT",
+      "elem_type": "C3D20R",
+      "elem_shape": "HEX",
+      "seed_scale": 1.0,
+      "arc_scale": 1.0,
+      "arc_refine": true,
+      "calibrated": true,
+      "description": "the cube's single sensible recipe; knife 1 keeps it fixed.  Knife 10 flagged it calibrated: the three-level runs (64/216/729) all use this recipe, so the reference numbers in task_spec.CALIBRATION were measured on exactly this mesh.  Without the flag _calibration_state() could never clear, and every cube run printed 'PASS(no-calibration: mesh repaired off the calibrated recipe)' for a run in which no repair had happened -- a label that accused the run of something that did not occur"
+    },
+    "sweep_hex_quarter": {
+      "technique": "SWEEP",
+      "algorithm": "ADVANCING_FRONT",
+      "elem_type": "C3D20R",
+      "partition_mode": "none",
+      "seed_scale": 1.0,
+      "arc_scale": 1.0,
+      "arc_refine": true,
+      "elem_shape": "HEX",
+      "calibrated": true,
+      "description": "THE CALIBRATED RECIPE. Zero-partition SWEEP already yields 100% hex on this geometry. Decision (plan 2.1-4): C3D20R, to carry the verified reference calibration KT_gross=3.0110533 (seed 3.0 / arc 0.8, 7092 elem / 36457 nodes, identical topology); first-order C3D8R under-predicts the hole-edge peak (measured 2.478 = -17.7%) so it is not used as the default. The O-grid partition stays reserved for a geometry that fails the gate. calibrated=true means the L3 anchor and the L2 convergence evidence were measured on THIS recipe; N9 clears calibration_valid as soon as the effective seed/arc/element family differs."
+    },
+    "free_tet_quarter": {
+      "technique": "FREE",
+      "algorithm": "DEFAULT",
+      "elem_type": "C3D4",
+      "seed_scale": 1.0,
+      "arc_scale": 1.0,
+      "arc_refine": true,
+      "elem_shape": "TET",
+      "calibrated": false,
+      "description": "Knife 14: first-order tetrahedra on the IMPORTED solid. FREE + DEFAULT + TET + C3D4 is the recipe the request asked for (mesh and solve with first-order tetrahedra first), and it is the one P0 measured end to end on the imported STEP: six seeds, three solves, zero failed ANALYSIS_CHECKS. Two things it is NOT. It is not calibrated: KT_gross on this family walks UP with refinement (3.0770 / 3.1038 / 3.1884), so no three-point order exists and the run ends as rc 6 -- a deviation to report, not a defect to repair. And it is not a hex mesh with a different name: C3D4 is a constant-strain element, so the nodal-averaged peak at a stress concentration moves with the mesh pattern, which is precisely why the sequence refuses to converge on a hole edge."
+    },
+    "sweep_hex_quarter_c3d8r": {
+      "technique": "SWEEP",
+      "algorithm": "ADVANCING_FRONT",
+      "elem_type": "C3D8R",
+      "partition_mode": "none",
+      "seed_scale": 1.0,
+      "arc_scale": 1.0,
+      "arc_refine": true,
+      "elem_shape": "HEX",
+      "calibrated": false,
+      "description": "First-order fallback for the convergence repair ladder. Same topology, different element family: it under-predicts the hole-edge peak by 17.7%, so it exists to get a solve through, not to produce a deliverable number."
+    },
+    "inject_no_partition_sweep": {
+      "technique": "SWEEP",
+      "algorithm": "ADVANCING_FRONT",
+      "elem_type": "C3D20R",
+      "partition_mode": "none",
+      "seed_scale": 4.0,
+      "arc_scale": 4.0,
+      "arc_refine": false,
+      "elem_shape": "HEX",
+      "calibrated": false,
+      "injection": true,
+      "description": "NEGATIVE RESULT, kept as documentation. The name is kept for traceability to the knife-4 plan line, but on this geometry the production recipe is ALREADY zero-partition SWEEP, so partition mode alone is a no-op; the real difference is the pre-knife-3 world (no hole-edge arc refinement + a 4x coarser global seed). PROBED 2026-10-26 (runs/2026-10-26_knife4/_probe_presets.py): 125 hex elements, ASPECT_RATIO worst 2.48 -- the gate PASSES. Coarsening a SWEEP does not damage element shape here, it only produces fewer elements, and element_count.min is 1. So this preset does NOT fail the gate and must not be used as the knife-4 injection; inject_tet_family is. Same finding for inject_bad_seed_coarse (51 elements, worst 3.78)."
+    },
+    "inject_bad_seed_coarse": {
+      "technique": "SWEEP",
+      "algorithm": "ADVANCING_FRONT",
+      "elem_type": "C3D20R",
+      "partition_mode": "none",
+      "seed_scale": 6.0,
+      "arc_scale": 6.0,
+      "arc_refine": true,
+      "elem_shape": "HEX",
+      "calibrated": false,
+      "injection": true,
+      "description": "NEGATIVE RESULT, kept as documentation. Same recipe as the calibrated one but with every seed multiplied by 6: arc grading is kept, so the only defect is scale. PROBED 2026-10-26: 51 hex elements, ASPECT_RATIO worst 3.78 -- the gate PASSES, because a coarser SWEEP just yields fewer well-shaped bricks and element_count.min is 1. Do not use as an injection."
+    },
+    "inject_tet_family": {
+      "technique": "FREE",
+      "algorithm": "DEFAULT",
+      "elem_type": "C3D4",
+      "seed_scale": 1.0,
+      "arc_scale": 1.0,
+      "arc_refine": true,
+      "elem_shape": "TET",
+      "calibrated": false,
+      "injection": true,
+      "description": "FAILURE INJECTION, the one R1 uses. PROBED 2026-10-26: a free tetrahedral mesh generates on this solid (49,952 elements, 0 hex), and mesh_quality.require_all_hex then fails element_shape by construction -- no empirical uncertainty about whether the gate fires. Repair (rung 1) returns to sweep_hex_quarter, which restores the calibrated seeds and element family, so N9 still reports calibration_valid=true. Chosen because the aspect-ratio scan found NOTHING: all five HEX seed combinations pass the gate (worst 2.09-3.78)."
+    },
+    "shell_s4r_cyl": {
+      "technique": "SWEEP",
+      "algorithm": "DEFAULT",
+      "elem_type": "S4R",
+      "seed_scale": 1.0,
+      "elem_shape": "SHELL",
+      "calibrated": true,
+      "description": "Knife 17. Quadrilateral shell mesh on the mid-surface: SWEEP + DEFAULT + S4R. Three facts from the kernel probe (runs/2026-11-09_knife17/PROBE_S4R.md), none of them guessed. (1) STRUCTURED is REFUSED on a cylinder face ('the subregion cannot be mapped'); SWEEP is accepted and produced 157x25 = 3925 S4R with zero poor elements on aspect ratio, analysis checks and shape factor. (2) C3D4 on a 2.5 mm wall is not a mesh, it is a placeholder: 3 layers through the wall needs 0.83 mm seeds -> ~7.6e7 elements, so every affordable seed is thinner than one layer. (3) The load is applied as equal nodal forces on the top ring rather than ShellEdgeLoad -- every documented and positional form of that command was rejected on this install ('should provide 10, obtained 0'). For a uniform line load on 2-node linear edges the equal-nodal-force vector is the CONSISTENT load vector, not an approximation, and its total equals p*A exactly (measured sumRF3 7834.34706497192 vs p*A 7834.34667989). calibrated=true means 'this is the recipe the analytic agreement was verified on', NOT 'a measured baseline exists' -- see tasks.shell_cyl.verification.calibration_why."
+    }
+  },
+  "nodes": {
+    "N1": {
+      "name": "意图解析",
+      "kind": "llm",
+      "role": "",
+      "next": "N2",
+      "note": "reuses cae_agent phase 0 (resolve_and_render_spec); the llm kind shows only when the request is not the default"
+    },
+    "N2": {
+      "name": "任务卡校验",
+      "kind": "det",
+      "role": "",
+      "next": "HITL-A"
+    },
+    "N2b": {
+      "name": "建模方案预检",
+      "kind": "det",
+      "role": "",
+      "next": "N2c",
+      "note": "knife 18: arithmetic on the confirmed card only -- expected volume, bounding box, wall thickness, thin-wall verdict. Never opens SolidWorks, so an impossible plan fails in a second instead of after a rebuild."
+    },
+    "N2c": {
+      "name": "建模导出",
+      "kind": "det",
+      "role": "",
+      "next": "N2d",
+      "note": "knife 18: one CAD session -- build the single merged solid and write the STEP. Runs AFTER the task card is confirmed, because the numbers the solid is built from must be the numbers a human signed."
+    },
+    "N2d": {
+      "name": "单实体校验",
+      "kind": "det",
+      "role": "",
+      "next": "HITL-D",
+      "note": "knife 18: re-read the STEP bytes and count MANIFOLD_SOLID_BREP. The build's own verdict is not evidence; the file is. More than one body here is the failure the user named (Abaqus assembles a wrong matrix)."
+    },    "HITL-D": {
+      "name": "导出前确认",
+      "kind": "hitl",
+      "role": "",
+      "next": "N3",
+      "note": "knife 18: plan vs measured, before 40 s of meshing. Comment is a change request; a revise goes back through the task card."
+    },
+    "N3": {
+      "name": "几何建模",
+      "kind": "det",
+      "role": "preprocess",
+      "next": "N4a",
+      "on_fail": {
+        "self_retry": 2,
+        "target": "N12"
+      },
+      "note": "playbook steps 1/2/3+assembly: rundir, _quiet, fresh model, part, instance, BOTTOM/TOP sets, TOP_SURF"
+    },
+    "N4a": {
+      "name": "材料赋性",
+      "kind": "det",
+      "role": "preprocess",
+      "next": "N4b",
+      "on_fail": {
+        "self_retry": 1,
+        "target": "N12"
+      }
+    },
+    "N4b": {
+      "name": "网格划分",
+      "kind": "llm",
+      "role": "preprocess",
+      "next": "N4c",
+      "on_fail": {
+        "self_retry": 1,
+        "target": "N12"
+      },
+      "note": "cube package: fixed structured-hex strategy (no LLM call in knife 1); the plate_hole_hex package makes the strategy choice a real LLM decision in knife 3. Mesh reflows (N5 FAIL / N8 route-a) hop straight back to N5 once bc_summary exists (re-creating Step-1/BC names would raise in CAE)."
+    },
+    "N4c": {
+      "name": "边界/载荷",
+      "kind": "det",
+      "role": "preprocess",
+      "next": "N5",
+      "on_fail": {
+        "self_retry": 1,
+        "target": "N12"
+      }
+    },
+    "N5": {
+      "name": "网格质量检查",
+      "kind": "det",
+      "role": "preprocess",
+      "next": "HITL-B",
+      "on_fail": {
+        "target": "N4b",
+        "counter": "mesh"
+      },
+      "note": "knife 1: element-count + element-type readback; knife 3 adds verifyMeshQuality metrics via mesh_quality.py; knife 7 runs it once per level, so its exit is either the one HITL-B (pre-mesh pass) or straight to N6 once that is approved"
+    },
+    "N5a": {
+      "name": "预划分档",
+      "kind": "det",
+      "role": "preprocess",
+      "next": "N4c",
+      "note": "knife 7. Meshes all three levels once (about 0.5 s each) to record the REAL element counts, then lands back on M1 and hands to the BC station. The plan drew this as a per-level loop N5a -> N4b -> N5 -> N5a; it is one station with an internal loop instead, because the pass is throwaway work (a kill mid-pass costs 1.5 s to redo) and three extra checkpoint round trips buy nothing. Deviation recorded in the knife 7 report."
+    },
+    "N5b": {
+      "name": "求解分档",
+      "kind": "det",
+      "role": "solve",
+      "next": "N4b",
+      "note": "knife 7. Opens one level of the solve loop: sets _Ctx.level, from which job_name (<stem>_M1/_M2/_M3) and therefore submit/monitor/diagnose/extract/cleanup/crosscheck all follow automatically.  next is always N4b, so each level is re-meshed from scratch -- a solve loop that reused the previous level's mesh would solve the same discretisation three times and then call the tight spread 'convergence'."
+    },
+    "N6": {
+      "name": "求解提交",
+      "kind": "det",
+      "role": "solve",
+      "next": "N7",
+      "on_fail": {
+        "target": "N8"
+      },
+      "note": "knife 4: a submission snapshot (card frozen / bc_summary / mesh PASS / effective recipe / memory) is recorded before the cleanup, so 'what exactly did we submit' is answerable afterwards. The snapshot is an audit trail, not a gate -- see preflight.note for why memory is never judged here."
+    },
+    "N7": {
+      "name": "求解监控",
+      "kind": "det",
+      "role": "solve",
+      "next": "N9",
+      "on_fail": {
+        "target": "N8"
+      },
+      "note": "read_run_file only - zero bridge traffic while the kernel solves. knife 4 adds an out-of-memory / licence / driver early exit (same scene-consistency rule as knife 3's driver check) and a stall detector fed by local byte counts only."
+    },
+    "N8": {
+      "name": "失败诊断",
+      "kind": "det",
+      "role": "solve",
+      "next": "N12",
+      "note": "deterministic pattern routing (knife 4): agent/failure_modes.py owns the needle table and the decision order ok>memory>license>stall>driver>mesh>convergence>silent>unknown. No LLM is involved on this path: the injection matrix has to be exhaustive and replayable, and a model that diagnosed a solver failure differently on two runs would break the reproducibility rule the whole knife-3.5 ladder is built on. The cost is accepted explicitly -- an unseen failure shape lands in c2 and a human decides."
+    },
+    "N9": {
+      "name": "后处理",
+      "kind": "det",
+      "role": "post",
+      "next": "N9a",
+      "on_fail": {
+        "target": "N12"
+      },
+      "note": "knife 7: next is N9a, which banks this level's numbers and decides whether another level is left to solve."
+    },
+    "N9a": {
+      "name": "逐档结算",
+      "kind": "det",
+      "role": "post",
+      "next": "N5b",
+      "note": "knife 7. Banks the level's row, writes mesh_study.json, then advances the cursor: next level -> N5b, last level -> N9b. The table records the looping exit; the terminal one is decided in the station body."
+    },
+    "N9b": {
+      "name": "收敛对比",
+      "kind": "det",
+      "role": "post",
+      "next": "N10",
+      "note": "knife 7. Runs agent/mesh_study.py over the three rows, then folds the result into the verification ladder: L2 from the study verdict, L3 against the three-point extrapolation instead of a single level's raw value, L1 and L4 pinned to the FINEST level so all three levels point at one real ODB. Diverging or oscillating is a hard L2 failure and routes to rc 6; a missing level caps the chain and keeps rc 0. The report's headline and per-level line are rendered from here (agent/verification.py::render_lines), so the ladder can no longer exist only inside state.json."
+    },
+    "N10": {
+      "name": "报告生成",
+      "kind": "det",
+      "role": "post",
+      "next": "HITL-C",
+      "note": "knife 1: deterministic template from result_summary; knife 5 adds the LLM template + number-traceability validator"
+    },
+    "N11": {
+      "name": "归档",
+      "kind": "det",
+      "role": "post",
+      "next": null
+    },
+    "N12": {
+      "name": "追问澄清",
+      "kind": "det",
+      "role": "",
+      "next": null
+    }
+  },
+  "hitl": {
+    "A": {
+      "title": "任务卡确认",
+      "point": "task_card",
+      "options": [
+        "approve",
+        "revise",
+        "abort"
+      ],
+      "revise_targets": [
+        "N1"
+      ],
+      "comment_effect": "edit",
+      "comment_hint": "要改参数直接写在这里：点「通过」也会先当改动处理，改完会重新弹这张卡让你确认。",
+      "timeout_s": 0
+    },
+    "B": {
+      "title": "提交前确认",
+      "point": "pre_submit",
+      "options": [
+        "approve",
+        "revise",
+        "abort"
+      ],
+      "revise_targets": [
+        "N3",
+        "N4b"
+      ],
+      "comment_effect": "note",
+      "comment_hint": "模型已经按任务卡建好、网格也划完了，这里改不了参数。批注只作记录，会写进报告；要改尺寸或载荷请先终止，重新在任务卡上改。",
+      "timeout_s": 0
+    },
+    "C": {
+      "title": "报告发布审核",
+      "point": "report_publish",
+      "options": [
+        "approve",
+        "revise",
+        "abort"
+      ],
+      "revise_targets": [
+        "N9"
+      ],
+      "comment_effect": "note",
+      "comment_hint": "报告里的数字由求解结果决定，这里改不了。批注只作记录；要改算例请终止后重新发起。",
+      "timeout_s": 0
+    },
+    "D": {
+      "title": "导出前确认（几何）",
+      "point": "geometry_handover",
+      "options": [
+        "approve",
+        "revise",
+        "abort"
+      ],
+      "revise_targets": [
+        "N1"
+      ],
+      "revise_budget": 2,
+      "comment_effect": "edit",
+      "comment_hint": "这是最后一个能便宜改尺寸的地方：实体已经建好、还没交给 Abaqus。要改尺寸或壁厚直接写在这里，会回到任务卡上重新确认一遍（不会悄悄改）。",
+      "timeout_s": 0
+    }
+  }
+}

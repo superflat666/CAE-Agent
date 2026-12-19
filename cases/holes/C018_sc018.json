@@ -1,0 +1,37 @@
+{
+ "id": "C018",
+ "family": "holes",
+ "why": "腰形孔（SC-018）：两圆弧 + 两切线闭合，CreateArc 10 参",
+ "turns": [
+  {
+   "sentence": "建一块 60×60×6 的板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 21600.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     6
+    ]
+   }
+  },
+  {
+   "sentence": "在板上开一个腰形孔：中心距 20mm，宽 12mm，贯穿",
+   "expect": {
+    "exec": "either",
+    "status": "built",
+    "bodies": 1
+   }
+  }
+ ],
+ "ref": "SC-018",
+ "cites": [
+  "SC-018"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-018 实测 19481.416，第 2 轮只记体积）"
+}

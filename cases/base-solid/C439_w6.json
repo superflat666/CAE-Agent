@@ -1,0 +1,51 @@
+{
+ "id": "C439",
+ "family": "base-solid",
+ "why": "整块 80×80×12 绕 Z 转 45°：必须整表重写，增量拿不到 IMathTransform",
+ "turns": [
+  {
+   "sentence": "建一块 80×80×12 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=80*80*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -40,
+     -40,
+     0,
+     40,
+     40,
+     12
+    ],
+    "exec": "replay",
+    "status": "built",
+    "bodies": 1
+   }
+  },
+  {
+   "sentence": "把整个零件绕 Z 轴旋转 45°",
+   "expect": {
+    "volume_mm3": "=80*80*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -56.569,
+     -56.569,
+     0,
+     56.569,
+     56.569,
+     12
+    ],
+    "bbox_tol_mm": 1.5,
+    "exec": "either",
+    "status": "built",
+    "bodies": 1
+   }
+  }
+ ],
+ "cites": [
+  "SC-005",
+  "SW-018"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave6_cases.py",
+ "derivation_note": "旋转后 AABB 半宽 = 40*sqrt(2) = 56.569；体积不变，所以这条只能靠 bbox 抓错。"
+}

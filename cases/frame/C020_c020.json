@@ -1,0 +1,63 @@
+{
+ "id": "C020",
+ "family": "frame",
+ "why": "底板 + 两根不重叠立柱：验证连续两次追加都走增量。句子把两个 z 都写明 —— 第一版只说「60 高」，模型选了「顶在 z=60」，于是只高出板面 50，体积 220000 而不是 224000。两种读法都说得通，所以写得没有歧义是案例的责任。",
+ "turns": [
+  {
+   "sentence": "建一块 200×100×10 的底板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 200000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -100,
+     -50,
+     0,
+     100,
+     50,
+     10
+    ]
+   }
+  },
+  {
+   "sentence": "在底板顶面左侧立一根 20×20 的方柱，中心在 x=-60、y=0，柱底在 z=10、柱顶在 z=70",
+   "expect": {
+    "volume_mm3": 224000.0,
+    "tol_pct": 0.5,
+    "exec": "incr",
+    "status": "built",
+    "bbox_mm": [
+     -100,
+     -50,
+     0,
+     100,
+     50,
+     70
+    ]
+   }
+  },
+  {
+   "sentence": "在右侧同样立一根 20×20 的方柱，中心在 x=60、y=0，同样柱底 z=10、柱顶 z=70",
+   "expect": {
+    "volume_mm3": 248000.0,
+    "tol_pct": 0.5,
+    "exec": "incr",
+    "status": "built",
+    "bbox_mm": [
+     -100,
+     -50,
+     0,
+     100,
+     50,
+     70
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SC-009",
+  "SW-015"
+ ],
+ "known_issue": "T2: the sentence now says '柱底在 z=10、柱顶在 z=70' explicitly, and the model still built a 50-tall post (bbox z max 60, volume 220000 instead of 224000). This is a SENTENCE-READING failure, not arithmetic: the two z values were in the text and were not used. Measured 2026-11-17 (runs 20261117_173624 and 20261117_173913)."
+}

@@ -1,0 +1,50 @@
+{
+ "id": "C444",
+ "family": "revolve",
+ "why": "φ70×40 凸台顶部开一条宽 12、深 10 的直槽（十字槽的一半）",
+ "turns": [
+  {
+   "sentence": "做一个 φ70×40 的实心圆柱，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*35**2*40",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -35,
+     -35,
+     0,
+     35,
+     35,
+     40
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在圆柱顶面沿 x 方向开一条宽 12、深 10 的直通槽（槽底 z=30）",
+   "expect": {
+    "volume_mm3": "=pi*35**2*40 - 8358.674",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -35,
+     -35,
+     0,
+     35,
+     35,
+     40
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-015"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

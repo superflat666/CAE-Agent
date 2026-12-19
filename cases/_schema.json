@@ -1,0 +1,48 @@
+{
+ "_why": "One case = one file. The runner asserts; the case only DECLARES what should happen. JSON because a person must be able to add, diff and review a case without touching code, and because batch_selftest can validate the whole table offline before anything costs a SolidWorks build.",
+ "_rules": [
+  "id 全局唯一，形如 C001；family 必须在 families.json 里。",
+  "turns[] 按顺序跑，同一个会话；多轮链才能测到增量（首轮永远 replays）。",
+  "expect 的每个键都可缺省 = 这一项不检查；expect 缺失或 null = 只记录不判定。",
+  "exec 断言是重点：答案对但静默退回全量，在 2026-11-17 那夜漏了整整一晚。",
+  "expect 里可以写 \"=8000 - pi*8**2*10\" 这样的表达式，由 agent/recipes.py 的 AST 白名单求值（只能用 pi/min/max/abs/round/len/float/int）。",
+  "verified_on 只有在该轮的体积在真机上量过时才写。",
+  "status_any 是一组都算诚实的答案（例：尺寸自相矛盾时 clarify 或 gap 都对），用来避免把两个都合理的回答之一判错；它和 status 互斥，写了它就不再检查 status。"
+ ],
+ "required": [
+  "id",
+  "family",
+  "turns"
+ ],
+ "turn_required": [
+  "sentence"
+ ],
+ "expect_keys": [
+  "volume_mm3",
+  "tol_pct",
+  "bbox_mm",
+  "bbox_tol_mm",
+  "bodies",
+  "exec",
+  "status",
+  "status_any",
+  "allow_fallback",
+  "steps_min",
+  "steps_max",
+  "changed_min",
+  "intent"
+ ],
+ "exec_values": [
+  "incr",
+  "replay",
+  "either"
+ ],
+ "status_values": [
+  "built",
+  "imported",
+  "clarify",
+  "gap",
+  "chat",
+  "refused"
+ ]
+}

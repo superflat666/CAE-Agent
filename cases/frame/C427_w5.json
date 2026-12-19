@@ -1,0 +1,69 @@
+{
+ "id": "C427",
+ "family": "frame",
+ "why": "底板 + 2 根 20 方柱：纯追加",
+ "turns": [
+  {
+   "sentence": "建一块 400×300×15 的底板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=400*300*15",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -200.0,
+     -150.0,
+     0,
+     200.0,
+     150.0,
+     15
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板顶面（z=15）立第 1 根 20×20 的方柱，高 60（到 z=75），中心在 (-140, 0)",
+   "expect": {
+    "volume_mm3": "=400*300*15 + 20*20*60",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -200.0,
+     -150.0,
+     0,
+     200.0,
+     150.0,
+     75
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板顶面（z=15）立第 2 根 20×20 的方柱，高 60（到 z=75），中心在 (140, 0)",
+   "expect": {
+    "volume_mm3": "=400*300*15 + 20*20*60 + 20*20*60",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -200.0,
+     -150.0,
+     0,
+     200.0,
+     150.0,
+     75
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-011"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

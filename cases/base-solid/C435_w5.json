@@ -1,0 +1,22 @@
+{
+ "id": "C435",
+ "family": "base-solid",
+ "why": "完全没给尺寸：按手册第 6 条必须补默认值并写进 inferred，所以判定是 built（不是 clarify）—— 但必须真的建出一个实体",
+ "turns": [
+  {
+   "sentence": "帮我建一个零件，长宽高你看着办",
+   "expect": {
+    "status": "built",
+    "bodies": 1,
+    "steps_min": 1,
+    "exec": "replay"
+   }
+  }
+ ],
+ "cites": [
+  "SW-015"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py",
+ "revision_note": "第一版要求 clarify，与 SYSTEM_HEAD 第 6 条（没给的尺寸按习惯补并写进 inferred）以及已有的 C023 直接冲突。2026-11-19 实跑：模型建了 100x60x20，按手册是**正确**的。改判据而不是改模型。"
+}

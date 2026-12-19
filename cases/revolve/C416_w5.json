@@ -1,0 +1,32 @@
+{
+ "id": "C416",
+ "family": "revolve",
+ "why": "φ80×40 圆盘上下各 4×45° 倒棱（用回转轮廓一次做出来，比倒角特征可靠）",
+ "turns": [
+  {
+   "sentence": "做一个 φ80×40 的圆盘，轴线沿 Z，底面在 z=0，上下两个外缘各有一个 4×45° 的倒棱",
+   "expect": {
+    "volume_mm3": "=pi*4/3*(36**2+36*40+40**2) + pi*40**2*32 + pi*4/3*(40**2+40*36+36**2)",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -40,
+     -40,
+     0,
+     40,
+     40,
+     40
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-012",
+  "SW-048"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,51 @@
+{
+ "id": "C440",
+ "family": "thin-wall",
+ "why": "方杯：100×100×60 实心块，从顶面盲切内腔 88×88 深 54（留 6 底、6 壁）",
+ "turns": [
+  {
+   "sentence": "建一块 100×100×60 的方块，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=100*100*60",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     60
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "从顶面往下挖一个 88×88 的方腔，深 54（腔底在 z=6），四周留 6mm 壁、底留 6mm",
+   "expect": {
+    "volume_mm3": "=100*100*60 - 88*88*54",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     60
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-040",
+  "SW-050"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,48 @@
+{
+ "id": "C014",
+ "family": "base-solid",
+ "why": "整体旋转 45°（SC-005）：整表重写，**必然**全量 —— 这是设计边界，不是缺陷。包围盒是手算的：块 x -10..30 / y -10..10 旋转后的四角是 (0,-14.142)、(28.284,14.142)、(14.142,28.284)、(-14.142,0)，所以范围是 x -14.142..28.284、y -14.142..28.284。",
+ "turns": [
+  {
+   "sentence": "建一个 40×20×10 的方块，中心在 x=10",
+   "expect": {
+    "volume_mm3": 8000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -10,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   }
+  },
+  {
+   "sentence": "把整个实体绕 Z 轴旋转 45°",
+   "expect": {
+    "exec": "either",
+    "status": "built",
+    "bodies": 1,
+    "changed_min": 1,
+    "bbox_mm": [
+     -14.142,
+     -14.142,
+     0,
+     28.284,
+     28.284,
+     10
+    ]
+   }
+  }
+ ],
+ "ref": "SC-005",
+ "cites": [
+  "SC-005",
+  "SW-018"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-005 实测 8000.044；旋转无法增量，见 SW-018）",
+ "known_issue": "T2: my case expects bbox [-14.142,-14.142,0..28.284,28.284,10] (hand-derived from the four rotated corners) and SolidWorks measured exactly that, but the MODEL's own expected bbox is [-21.213,-21.213,...] -- the value a square CENTRED ON THE ORIGIN would give, applied to a block spanning x -10..30. Its gate refused a correct part. Fifth instance tonight of geometry-right / expectation-wrong (C001/C004/C005/C017). Measured 2026-11-17 (runs 20261117_173624 and 20261117_173913)."
+}

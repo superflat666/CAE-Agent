@@ -1,0 +1,50 @@
+{
+ "id": "C404",
+ "family": "base-solid",
+ "why": "板 160×120×12 + 中心 φ50 凸台高 38（从 z=12 长到 z=50）",
+ "turns": [
+  {
+   "sentence": "建一块 160×120×12 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=160*120*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80.0,
+     -60.0,
+     0,
+     80.0,
+     60.0,
+     12
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板顶面中心做一个 φ50 的圆柱凸台，从 z=12 长到 z=50",
+   "expect": {
+    "volume_mm3": "=160*120*12 + pi*25**2*38",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80.0,
+     -60.0,
+     0,
+     80.0,
+     60.0,
+     50
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-053"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

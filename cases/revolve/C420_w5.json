@@ -1,0 +1,31 @@
+{
+ "id": "C420",
+ "family": "revolve",
+ "why": "实心圆台 φ120 → φ50，高 80（半径线性变化，一次回转）",
+ "turns": [
+  {
+   "sentence": "做一个实心圆台，轴线沿 Z，底面在 z=0：底面直径 φ120，顶面直径 φ50，高 80",
+   "expect": {
+    "volume_mm3": "=pi*80/3*(60**2+60*25+25**2)",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -60,
+     -60,
+     0,
+     60,
+     60,
+     80
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-013"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

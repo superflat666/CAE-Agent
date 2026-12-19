@@ -1,0 +1,50 @@
+{
+ "id": "C418",
+ "family": "revolve",
+ "why": "φ60×100 轴上开一圈矩形环槽（宽 12、径向深 6，槽中心 z=50）",
+ "turns": [
+  {
+   "sentence": "做一根 φ60×100 的实心圆柱，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*30**2*100",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     100
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在圆柱外圆 z=44..56 之间开一圈矩形环槽，径向深 6（槽底 φ48）",
+   "expect": {
+    "volume_mm3": "=pi*30**2*100 - pi*(30**2-24**2)*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     100
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-015"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

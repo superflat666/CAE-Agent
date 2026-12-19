@@ -1,0 +1,7 @@
+# Byte-exact working tree.
+#
+# This repo's whole point is reproducibility: two runs must produce the same
+# numbers, and a checkout of tag X must be the SAME BYTES the tagged run used.
+# Any EOL normalisation would make `git checkout` hand back a different file
+# than the one whose sha256 is recorded in a run's artifacts_index.json.
+* -text

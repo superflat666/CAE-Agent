@@ -1,0 +1,48 @@
+{
+ "id": "C205",
+ "family": "base-solid",
+ "why": "平板 160×80×8，再加一个 φ12 通孔：矩形拉伸，第二轮必须走增量",
+ "turns": [
+  {
+   "sentence": "建一块 160×80×8 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=160*80*8",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80.0,
+     -40.0,
+     0,
+     80.0,
+     40.0,
+     8
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板顶面 (x=30, y=0) 处打一个 φ12 的贯穿通孔",
+   "expect": {
+    "volume_mm3": "=160*80*8 - pi*6**2*8",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80.0,
+     -40.0,
+     0,
+     80.0,
+     40.0,
+     8
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-001",
+  "SW-050"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "块 = L*W*T；孔 = pi*(d/2)^2*T（贯穿，与块的重叠就是孔本身，所以直接从块的体积里减）。每个断言都是公式，机器求值。"
+}

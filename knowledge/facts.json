@@ -1,0 +1,1019 @@
+{
+ "version": "1.0.0",
+ "_why": "这些是实测出来的事实，不是设计偏好。以前它们躺在代码注释里，模型读不到，于是每个人（和每个模型）都把同一个坑重新踩一遍。现在一条事实一条记录：谁在什么条件下会怎么错、该改用什么。agent/facts.py 是唯一读取入口。",
+ "_rules": [
+  "只收实测过的。没有 runs/ 里的证据、也没有一次真机复现的，不收。",
+  "一条只讲一件事：条件 -> 会发生什么 -> 该怎么做。",
+  "API 名、参数个数、返回值形状必须写具体，含糊的『注意兼容性』没有用。",
+  "不改判据、不改配方，只描述外部世界的行为。"
+ ],
+ "facts": [
+  {
+   "id": "SW-001",
+   "area": "solidworks",
+   "tags": [
+    "body",
+    "measure"
+   ],
+   "statement": "doc.GetBodies2(0, True) 是唯一能拿到实体的查询；参数 1、2、3 都返回 0。",
+   "instead": "只调 GetBodies2(0, True)，用返回元组的长度当实体数。",
+   "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md"
+  },
+  {
+   "id": "SW-002",
+   "area": "solidworks",
+   "tags": [
+    "extrude",
+    "silent-failure"
+   ],
+   "statement": "FeatureExtrusion2 的起始条件（第 21 参）只认 T0=3：T0=3 配 StartOffset（第 22 参，米）能把特征放到偏移的位置（实测 15mm 板 400x300：offset 75mm → z 75..90，volume 1800000.0，bbox 正确）；**T0=2 和 T0=4 会被接受但静默忽略**（同样传 offset 75mm，特征仍在 z 0..15，不报错）。第 23 参 FlipStartOffset=True 会把方向翻到 z −75..−60。",
+   "instead": "要偏移就只有一种写法：T0=3 + StartOffset=偏移量（米）+ FlipStartOffset=False；反向用 FlipStartOffset=True。不要用 T0=2/4，也不要把偏移量塞进别的参数位。",
+   "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md（当年量到的是 T0≠3 被忽略）；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-003",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "extrude"
+   ],
+   "statement": "四点加一段弧的轮廓会被拉伸拒绝（Ensure sketch has a closed profile），尽管 GetSketchSegments() 显示 5 段闭合。",
+   "instead": "轮廓只用直线段闭合；孔用切除，不画进轮廓。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-004",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "sketch"
+   ],
+   "statement": "在实体面上开草图，草图原点 = 模型原点在该面上的投影；四分之一孔正好落在角点上。",
+   "instead": "create_sketch_on_face 传面中心坐标，孔心给 (0,0)。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-005",
+   "area": "solidworks",
+   "tags": [
+    "revolve",
+    "silent-failure",
+    "loft"
+   ],
+   "statement": "FeatureRevolve2 接受 20 个参数（21~25 报 invalid number of parameters），返回 None，同一张草图拉伸却正常 —— 三次参数形状、五次尝试都没建出特征。",
+   "instead": "不用旋转成形。轴对称件用 ring 拉伸 + 参考面拼；棱台需要的 loft/拔模尚未实测，不许写进配方。",
+   "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md"
+  },
+  {
+   "id": "SW-006",
+   "area": "solidworks",
+   "tags": [
+    "selector",
+    "com"
+   ],
+   "statement": "SelectByID2 的 Callout 参数必须是 VARIANT(VT_DISPATCH, None)，传 None 会抛 com_error: 类型不匹配。",
+   "instead": "先构造 _EMPTY = win32com.client.VARIANT(pythoncom.VT_DISPATCH, None)。",
+   "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md"
+  },
+  {
+   "id": "SW-007",
+   "area": "solidworks",
+   "tags": [
+    "save",
+    "path"
+   ],
+   "statement": "相对路径进 SaveAs3 必败（ret=1、bytes=None，三次复现）：SolidWorks 用它自己的工作目录解析路径。",
+   "instead": "run_dir 在进 CAD 之前 resolve 成绝对路径（三处：load_config、cad_stage._run_dir、e2e 入口）。",
+   "evidence": "runs/2026-11-06_knife15"
+  },
+  {
+   "id": "SW-008",
+   "area": "solidworks",
+   "tags": [
+    "save",
+    "gate"
+   ],
+   "statement": "SaveAs3 返回 0 不等于写出了东西：出现过 ret=0、文件 4,459 字节、MANIFOLD_SOLID_BREP=0 的空壳 STEP。",
+   "instead": "导出后必须查文件内容（brep 计数），不能只看返回码。",
+   "evidence": "runs/2026-11-06_knife15（内容闸门就是为此加的）"
+  },
+  {
+   "id": "SW-009",
+   "area": "solidworks",
+   "tags": [
+    "combine",
+    "boolean"
+   ],
+   "statement": "InsertCombineFeature(SWBODYADD=15903, main, tool) 对两块互不相交的实体返回 None 且不合并（枚举里写着 swBodyOperationDisjointBodies=5）。",
+   "instead": "实体数 >1 时的正确处置是拒绝导出，不是反复尝试布尔。",
+   "evidence": "agent/cad_stage.py 的 docstring；swconst.tlb 的 swBodyOperationType_e"
+  },
+  {
+   "id": "SW-010",
+   "area": "solidworks",
+   "tags": [
+    "units"
+   ],
+   "statement": "SolidWorks API 的坐标与长度一律是米，图纸是毫米：少乘或多乘 1000 在网格出来之前看不出来。",
+   "instead": "换算只在 cad_features.emit 一处做（MM=1000）。",
+   "evidence": "agent/cad_features.py"
+  },
+  {
+   "id": "SW-011",
+   "area": "solidworks",
+   "tags": [
+    "export",
+    "hash"
+   ],
+   "statement": "STEP 的字节每次都不同（AP203 头部写时间戳）。",
+   "instead": "复现只能比体积/包围盒/面数，证据里记 hash_stable: false。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-012",
+   "area": "solidworks",
+   "tags": [
+    "step",
+    "encoding"
+   ],
+   "statement": "STEP 文件头部含路径与时间戳，按 GBK 读会 UnicodeDecodeError: 0xaa。",
+   "instead": "一律 read_bytes().decode('latin-1')。",
+   "evidence": "runs/2026-11-06_knife15"
+  },
+  {
+   "id": "SW-013",
+   "area": "solidworks",
+   "tags": [
+    "lifecycle",
+    "single-instance"
+   ],
+   "statement": "SolidWorks 是单实例桌面程序，一次只能跑一个建模阶段；关文档不彻底会让下一次 SaveAs3 落到仍被占用的路径上。",
+   "instead": "每步之后 close_document(save=False)，并且一次运行只开一个文档。",
+   "evidence": "runs/2026-11-06_knife15（13 份文档时导出失败、12 份时成功；份数单独不预测失败）"
+  },
+  {
+   "id": "SW-014",
+   "area": "solidworks",
+   "tags": [
+    "body",
+    "measure"
+   ],
+   "statement": "body.GetMassProperties(1.0) 的索引 3 是体积（m^3）；doc.GetMassProperties 在 win32com 动态派发下不是可调用方法。",
+   "instead": "逐个实体取，再求和。",
+   "evidence": "runs/2026-11-06_knife15/_probe/PROBE_API.md"
+  },
+  {
+   "id": "AB-001",
+   "area": "abaqus",
+   "tags": [
+    "submit",
+    "unicode"
+   ],
+   "statement": "Job.submit() 会在作业已经启动之后抛 TypeError: unicode argument expected, got 'str'；那一刻盘上只有 .log/.com。",
+   "instead": "提交后按 .log/.com/.lck/.sta 的存在与内容判成败，不看这次调用的返回值。",
+   "evidence": "agent/workflow.py node_n6（刀 16）"
+  },
+  {
+   "id": "AB-002",
+   "area": "abaqus",
+   "tags": [
+    "submit",
+    "gui"
+   ],
+   "statement": "命令行 abq2020 job= 与 noGUI 提交在本机确定性失败；只有 GUI 会话内核里提交能跑完。",
+   "instead": "提交一律走 GUI 内核里的 job.submit。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-003",
+   "area": "abaqus",
+   "tags": [
+    "job",
+    "status"
+   ],
+   "statement": ".sta 才是成败的判据；submit 抛异常不等于没提交，反过来文件不增长也不等于停滞（单 increment 求解全程静默）。",
+   "instead": "读 .sta 的增量行 + ever_grew 标志一起判断。",
+   "evidence": "agent/workflow.py node_n7/n8"
+  },
+  {
+   "id": "AB-004",
+   "area": "abaqus",
+   "tags": [
+    "field-output",
+    "mises"
+   ],
+   "statement": "MISES 不是场输出，是 S 的不变量：fieldOutputs['MISES'] 直接 KeyError。",
+   "instead": "读 S 的分量再取 v.mises。",
+   "evidence": "agent/workflow.py 取数 chunk"
+  },
+  {
+   "id": "AB-005",
+   "area": "abaqus",
+   "tags": [
+    "bc",
+    "set",
+    "assembly"
+   ],
+   "statement": "边界条件不能引用 part 集合：*Nset 落在 *Part 块，*Boundary 在 assembly 块写裸名会被当成 ASSEMBLY_BOT_NODES，报 12 fatal。",
+   "instead": "节点集建在 assembly 上：assy.Set(name=..., nodes=inst.nodes.sequenceFromLabels(labels))。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-006",
+   "area": "abaqus",
+   "tags": [
+    "instance",
+    "mesh"
+   ],
+   "statement": "实例在网格之后创建时，_i.nodes 不是空的（实测 8,297 个）。",
+   "instead": "不要把 dependent 实例无节点当铁律，按实际读到的节点数判断。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-007",
+   "area": "abaqus",
+   "tags": [
+    "job",
+    "kwargs"
+   ],
+   "statement": "mdb.Job(description=...) 只接受 str（unicode 被拒），而 Job.submit 又嫌弃 str。",
+   "instead": "description 字段两头都别碰。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-008",
+   "area": "abaqus",
+   "tags": [
+    "api",
+    "docstring"
+   ],
+   "statement": "docstring 会写出内核里不存在的关键字（例如 stabilizationToUse）。",
+   "instead": "API 名必须先在活内核里验证一次，再写进任何脚本。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-009",
+   "area": "abaqus",
+   "tags": [
+    "bridge",
+    "ascii"
+   ],
+   "statement": "chunk 里只要有一个非 ASCII 字符，桥会先执行完语句再断开：客户端看到 socket closed before a complete message was received，内核 trace 却显示一切正常。",
+   "instead": "发出去之前拦非 ASCII 并报位置（e2e_shell_tet.abq 已固化）。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "AB-010",
+   "area": "abaqus",
+   "tags": [
+    "bridge",
+    "limit"
+   ],
+   "statement": "单条内核命令超过约 45 秒就会超时；求解期间桥不许有任何流量。",
+   "instead": "长任务拆成多条；求解窗口只读磁盘文件（read_run_file）。",
+   "evidence": "agent/harness_policy.json 与十条纪律"
+  },
+  {
+   "id": "AB-011",
+   "area": "abaqus",
+   "tags": [
+    "bridge",
+    "tool"
+   ],
+   "statement": "submit_job 工具内部带 waitForCompletion 与 3600 秒超时，会把整座桥冻住一小时。",
+   "instead": "全局禁用；提交用内核里的 job.submit，进度用读文件。",
+   "evidence": "agent/capabilities.json tools.blocked"
+  },
+  {
+   "id": "AB-012",
+   "area": "abaqus",
+   "tags": [
+    "chunk",
+    "resume"
+   ],
+   "statement": "chunk 之间不共享命名空间；--resume 从中间某个站点接上时，上一个 chunk 定义的名字全都不存在。",
+   "instead": "每个 chunk 自包含（自带 _quiet、import、常量），并且显式给 result 赋值。",
+   "evidence": "agent/workflow.py 第 6149 行（chunk 之间命名空间不共享的注释与事故记录）；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "MS-001",
+   "area": "mesh",
+   "tags": [
+    "tet",
+    "convergence"
+   ],
+   "statement": "一阶四面体（C3D4）只有一个积分点，孔边峰值随网格图案游走：三档加密的 KT 会震荡（3.077 → 3.026 → 3.188），加密不收敛。",
+   "instead": "四面体路线只作参考值，不作交付判据；要判据就用六面体或壳。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "MS-002",
+   "area": "mesh",
+   "tags": [
+    "thin-wall",
+    "element"
+   ],
+   "statement": "薄壁件的薄方向要放足够层实体单元，否则弯曲刚度被高估；薄壁比小于约 1/50 时应改壳单元。",
+   "instead": "先算壁厚/对角线，再决定实体或壳；闸门在 N2b 预检。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "MS-003",
+   "area": "mesh",
+   "tags": [
+    "count",
+    "scaling"
+   ],
+   "statement": "全局种子减半，单元数约涨 4~8 倍，墙钟约涨 5~10 倍（实测 15,996→45 s、36,630→223 s）。",
+   "instead": "三档网格先估预算，别在最后一档才发现跑不完。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "GD-001",
+   "area": "gate",
+   "tags": [
+    "single-solid"
+   ],
+   "statement": "导出的 STEP 必须是单一实体：多块实体到 Abaqus 会拆成多个 cell，刚度矩阵出现刚体模态，求解报数值奇异。",
+   "instead": "实体数 != 1 就拒绝导出（rc 8），不导出再谈别的。",
+   "evidence": "用户 2026-11-05 的硬要求 + cad_stage 三道闸门"
+  },
+  {
+   "id": "GD-002",
+   "area": "gate",
+   "tags": [
+    "volume",
+    "silent-failure"
+   ],
+   "statement": "逐特征的返回值不能证明特征落在正确位置；唯一能发现『偏移被忽略』的是体积。",
+   "instead": "每棵特征树必须带 expect.volume_mm3，没有就拒绝建。",
+   "evidence": "runs/2026-11-06_knife15（差 1,696,691 mm3；包内只有该目录下的几何探针夹具，该次运行产物未随包分发）"
+  },
+  {
+   "id": "GD-003",
+   "area": "gate",
+   "tags": [
+    "volume",
+    "overlap"
+   ],
+   "statement": "多个拉伸特征重叠时，朴素求和会重复计算重叠体积（圆筒带翻边：朴素 7,498,583，真实 7,310,564.645）。",
+   "instead": "解析体积要减掉重叠项；配方里的 volume 写成有序加减项。",
+   "evidence": "runs/2026-11-06_knife15"
+  },
+  {
+   "id": "GD-004",
+   "area": "gate",
+   "tags": [
+    "criteria",
+    "authorization"
+   ],
+   "statement": "没有干净解析锚点的族，判据只能给『未授权』：未授权既不是 PASS 也不是 deviation。",
+   "instead": "如实印出 authorized=false 与原因，rc 不变。",
+   "evidence": "agent/run_qa.py:388-393（authorized is False 在给任何数字之前拦下）；agent/run_qa_selftest.py（未授权既非 PASS 也非 deviation 的判据）"
+  },
+  {
+   "id": "GD-005",
+   "area": "gate",
+   "tags": [
+    "text-format",
+    "tolerance"
+   ],
+   "statement": "*Cload 只写 6 位有效数字，反力的文本往返残差上界约 5e-6。",
+   "instead": "壳族的 rel_tol 不能低于 1e-5；想更紧只能改用面/线荷载。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "UN-001",
+   "area": "units",
+   "tags": [
+    "units"
+   ],
+   "statement": "立方体族是 SI（米、帕），带孔板与圆筒是毫米/兆帕；同一份代码里两套单位并存是刻意的（图纸是毫米）。",
+   "instead": "进模型前先看 spec 的单位，换算只在边界做一次。",
+   "evidence": "agent/task_spec.py 模块 docstring"
+  },
+  {
+   "id": "UN-002",
+   "area": "units",
+   "tags": [
+    "units",
+    "stress"
+   ],
+   "statement": "应力 1 MPa = 1 N/mm2；把 Pa 直接塞进 mm 模型会差 10^6 倍，而网格和求解都不会报错。",
+   "instead": "派生量统一在 task_spec.derive 里换算，别在 chunk 里现算。",
+   "evidence": "agent/task_spec.py"
+  },
+  {
+   "id": "OR-001",
+   "area": "ordering",
+   "tags": [
+    "ordering",
+    "model"
+   ],
+   "statement": "在 Abaqus 里，先建实例还是先划网格会改变 _i.nodes 是否为空；顺序依赖不会报错，只会给出不同的数。",
+   "instead": "固定顺序：part → mesh → instance → assembly set → BC。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "OR-002",
+   "area": "ordering",
+   "tags": [
+    "ordering",
+    "delete"
+   ],
+   "statement": "删除模型/作业名要过护栏白名单（task_names）；不在白名单里的删除会被挡三次并以 rc 5 结束，看起来像『模型删不掉』。",
+   "instead": "新族/新件名先加进 harness_policy.task_names。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "RP-001",
+   "area": "report",
+   "tags": [
+    "reproducibility"
+   ],
+   "statement": "同一张已冻结的任务卡，走两条不同的进程路径，报告可以逐字节相同、关键数值逐位相同。",
+   "instead": "复现比对用报告字节 + 单元数 + 关键数值三项，不要只比截图。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "RP-002",
+   "area": "report",
+   "tags": [
+    "reproducibility",
+    "llm"
+   ],
+   "statement": "从一句话到任务卡这一段由模型完成，同一句话两次可能给出不同的数；冻结之后才确定。",
+   "instead": "第一次生成 → 人确认 → 落盘冻结 → 之后只重放冻结件，不再问模型。",
+   "evidence": "2026-11-09 用户定义的产品要求"
+  },
+  {
+   "id": "SW-015",
+   "area": "solidworks",
+   "tags": [
+    "body",
+    "extrude",
+    "union",
+    "single-solid"
+   ],
+   "statement": "同一零件里第二次 extrude_sketch 与已有实体重叠时，SolidWorks 直接并成一个实体：GetBodies2(0,True) 长度仍是 1，体积按并集相加（8000 -> 12000 -> 22000 实测）。",
+   "instead": "要「镜像/阵列/合并」时不必找 merge API：把每块轮廓在各自坐标上分别拉一次，只要互相重叠就自动成为单一实体。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-016",
+   "area": "solidworks",
+   "tags": [
+    "mirror",
+    "silent-failure",
+    "com"
+   ],
+   "statement": "InsertMirrorFeature2 恰好接受 5 个布尔参数（不抛异常），但返回 None 且不建任何几何；4 参、6 参、7 参分别报 com_error -2147352561（非选择性的参数）与 -2147352562；旧的 InsertMirrorFeature 3 参报 -2147352561。6 种 flag 组合、平面选 mark 2、实体选 mark 4 全部无效。",
+   "instead": "镜像不要调 API，按 SW-015 用重叠拉伸表达：镜像面 x=c 时，把轮廓 x 换成 2c-x 再拉一次。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-017",
+   "area": "solidworks",
+   "tags": [
+    "pattern",
+    "com",
+    "selection"
+   ],
+   "statement": "FeatureLinearPattern2(8 参)/3(9 参)/4(18 参)/5(18 参) 与 InsertMoveCopyBody2(7~13 参) 在本机全部报 com_error -2147352561，方向边 mark1 + 实体 mark4 已选好也一样。",
+   "instead": "阵列不要调 API，按 SW-015 在 x+k*间距 处重复同一轮廓并各拉一次。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-018",
+   "area": "solidworks",
+   "tags": [
+    "transform",
+    "rotate",
+    "com"
+   ],
+   "statement": "sw.GetMathUtility() 在本机报 com_error -2147352573（找不到成员），IGetMathUtility 报「无法读只写属性」，doc / doc.Extension 上没有 GetMathUtility：拿不到 IMathTransform，所以 Body2.ApplyTransform / TransformBody2 的刚体旋转路线不可用。",
+   "instead": "旋转整个实体时重画轮廓：把每个角点按旋转矩阵算好坐标，用 draw_line 连成闭环再 extrude_sketch，体积严格不变、bbox 变成旋转后的值（实测 8000.044 / [-13.66,-13.66,0,30.981,23.66,10]）。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-019",
+   "area": "solidworks",
+   "tags": [
+    "selection",
+    "body",
+    "com"
+   ],
+   "statement": "Body2.Select2(True,4) 抛 TypeError: The Python instance can not be converted to a COM object；用 doc.Extension.SelectByID2(\"\", \"SOLIDBODY\", x, y, z, append, 4, VARIANT(VT_DISPATCH,None), 0) 才能选中实体（GetSelectedObjectCount2(-1) 返回 1）。",
+   "instead": "实体一律用 SelectByID2 点选，点给实体内部一点（米）；不要对 Body2 调 Select2。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-020",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "extrude",
+    "overlap"
+   ],
+   "statement": "同一张草图里画两个互相重叠的矩形再 extrude_sketch，返回 ok=False、一个实体都不建；而同样两个矩形分成两次「草图+拉伸」就正常。四条相交的 line 组成的单个闭环则可以一次拉出。",
+   "instead": "多个分离/重叠的块要分多次建（各建草图各拉一次）；一个轮廓用连续的 line 画成闭环。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-021",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "face",
+    "cut"
+   ],
+   "statement": "用 create_sketch_on_face 在实体顶面开草图后，草图坐标 (x,y) 就是世界 (X,Y)（原点是模型原点在该面上的投影，不是面中心）：方块 x∈[-10,30] 时把圆心画在 (25,0)、r=5 得到恰好 785.398 mm³ 的孔（体积 22000 -> 21214.602）。",
+   "instead": "在面上打孔时，孔心直接给世界 X、Y，圆的坐标也用世界 X、Y；面选择点给该面上任意一点（这里是孔心所在的高度 z）。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-022",
+   "area": "solidworks",
+   "tags": [
+    "feature",
+    "name",
+    "selection"
+   ],
+   "statement": "FeatureManager.GetFeatures(False) 返回的特征名是本地化的（拉伸出来的是「凸台-拉伸1」），用英文名 \"Boss-Extrude1\" 去 SelectByID2 返回 False。",
+   "instead": "要按名字选特征时，先 GetFeatures(False) 取真实名字，不要假设英文名。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-023",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "addtodb",
+    "extrude",
+    "thin-wall",
+    "tube"
+   ],
+   "statement": "薄壁筒用一张草图两个同心圆 + 一次 FeatureExtrusion2 就能拉出来；但内圆边几乎贴住已有面时必须先设 SketchManager.AddToDB = True，否则 FeatureExtrusion2 返回 None（不给 AddToDB 时 MCP 的「外圆拉伸 + 内圆切除」会失败，加 AddToDB 后同一句话建成 3917173.34 mm³、1 实体）。",
+   "instead": "薄壁筒：AddToDB=True -> InsertSketch2 -> 两个 CreateCircleByRadius -> InsertSketch -> 选草图 -> 一次拉伸。不要用「拉伸外圆再切内圆」。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-024",
+   "area": "solidworks",
+   "tags": [
+    "flange",
+    "ring",
+    "offset",
+    "extrude"
+   ],
+   "statement": "沿轴向偏离基准面起拉的环：FeatureExtrusion2 的 T0=3 + StartOffset=<mm>*_M。实测 Ø1000 筒两端各一组端框(内径488,轴向50)+翻边(内径470,轴向12) 合计 8158577.891 mm³，1 实体。",
+   "instead": "端框/翻边一律用 T0=3 StartOffset 的环拉伸，前后各一组，不要用图纸空间的平移复制。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-025",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "hole",
+    "bolt-circle",
+    "direction"
+   ],
+   "statement": "从基准面起切时**切除的默认方向是 −Z**，不是拉伸的 +Z。前视基准面的壳零件实测：前翻边(z∈[0,12])用 StartOffset=0 切，18 个孔一个都不掉（体积不变）；StartOffset=488 反而从筒壁里切掉 9681 mm³。把第二个参数 flip 设 True 也不掉。平面方向本身另行实测（runs/_cut_dir_probe.py，2026-11-24，前视基准面画 φ10 草图 + z 0..20 的块）：ReverseDir=False 一点都切不掉（72000 → 72000）；ReverseDir=True 切掉 785.398（= π·5²·10，正确）；T0=3 + StartOffset=20 也切掉 785.398。同夜 runs/_plane_axis_probe.py 量到 FeatureExtrusion2 从前视长出来是 **+Z**（前视→+Z、上视→+Y、右视→+X）。所以「前视法向是 −z」只对切除成立，拉伸是 +Z，两句话讲的是两件事，不矛盾。",
+   "instead": "要在 z∈[a,b] 的翻边上打轴向孔：StartOffset 给远端面 b（前翻边 12、后翻边 500），T0=3，深度 ≥ 翻边厚，让刀具往回切。此法下一个 φ15×12 孔正好去掉 2120.575 mm³。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-026",
+   "area": "solidworks",
+   "tags": [
+    "rib",
+    "ring-rib",
+    "fuse",
+    "tangent",
+    "body-count"
+   ],
+   "statement": "筋条内表面正好等于筒外表面（相切）时拉伸不融合：单根得 bodies=2，12 根得 bodies=13。内表面往里 1 mm（r=499 而外表面 r=500）就融合成 1 实体，且净增体积等于露出筒外的那部分（12×8×500=48000/根）。",
+   "instead": "所有要融合的附加特征，内表面都比接触面往里让 1 mm；净体积按露在外面的部分算。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-027",
+   "area": "solidworks",
+   "tags": [
+    "mcp",
+    "create_sketch",
+    "document",
+    "drift"
+   ],
+   "statement": "MCP 的 create_sketch 在本机中文版可能返回 [ERROR] Could not select Front Plane，而随后的圆仍然画进当前草图；实测还出现过 create_new_part 返回「零件294」、建出的实体却属于「零件295」的文档漂移。同时跑着两个 SLDWORKS.exe 进程。",
+   "instead": "关键几何（筒/环/孔组/筋）用 kind=\"com\" 步，并在 chunk 里 doc = sw.ActiveDoc 绑定、GetTitle 记进结果，这样失败是可见的而不是静默漂移。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-028",
+   "area": "solidworks",
+   "tags": [
+    "ring-rib",
+    "annulus",
+    "volume"
+   ],
+   "statement": "环筋（筒外表面的环带）用一张草图两个同心圆 + 一次偏移拉伸：内外半径 R_out-1 与 R_out+高，轴向宽度 w，净增 π((R_out+高)²−R_out²)·w。实测 Ø1000 筒上 5 道宽 8、高 12 的环筋净增 1526060.047 mm³（305212.009/道），1 实体。",
+   "instead": "环筋按环带公式算体积；不要按圆柱算，也不要把径向宽度当轴向宽度。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-029",
+   "area": "solidworks",
+   "tags": [
+    "com",
+    "feature",
+    "GetTypeName2",
+    "sketch-name"
+   ],
+   "statement": "本机 SolidWorks 2025 里 Feature.GetTypeName2 与 Feature.Name 已经是普通字符串属性，写成 f.GetTypeName2() 会抛 TypeError: 'str' object is not callable；草图特征的类型名是 'ProfileFeature'，不是 'Sketch'。",
+   "instead": "不要手写特征表遍历；要刚建好的草图名就调 _profiles()（它按 str(_f.GetTypeName2) == 'ProfileFeature' 取，最后一项就是新的那张）。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-030",
+   "area": "solidworks",
+   "tags": [
+    "com",
+    "sketch",
+    "enter",
+    "InsertSketch2"
+   ],
+   "statement": "同一台机器上 doc.InsertSketch2(True) 与 doc.SketchManager.InsertSketch(True) 都能进场/退场草图，AddToDB 默认 False，多轮廓草图（同心双圆、18 个孔）必须手动置 True 才能留在同一张草图里。",
+   "instead": "用 _sketch(alias, draw) 或 _profiles() 这套已有助手；自己写循环时 AddToDB=True 开、画完置回 False。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-031",
+   "area": "volume",
+   "tags": [
+    "overlap",
+    "hollow",
+    "gate",
+    "expect_mm3"
+   ],
+   "statement": "新加的块穿过已有空心体（筒/管/环）时，扣重叠必须看轴线：轴线在新块包围盒里，新块从两侧都切壁（扣两次）；轴线在外面只切一侧（扣一次）。按「都扣一次」算，双筒并联加中隔板（筒 r147~150 轴线在 x=∓200，4 根 r25~30 管轴线 z=100/250/400/500 在隔板 z∈[0,600] 内）期望多算 40 225.6 mm³，正好是 4 根管各少扣的一侧（每侧 10 056.4），实测闸门差 0.67% 被退回。",
+   "instead": "写 expect_mm3 前逐条比「新块 bbox」与「空心体轴线」：在里面 ×2、在外面 ×1；扣完再核一遍可有可无的三重交叠（薄壁 vs 薄壁的交集，本例 1 207 mm³，忽略后残差 0.21% 仍在容差内）。",
+   "evidence": "knowledge/script_manual.md §5；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-032",
+   "area": "solidworks",
+   "tags": [
+    "edge",
+    "select",
+    "fillet",
+    "chamfer",
+    "SelectByID2",
+    "EDGE"
+   ],
+   "statement": "选边用 doc.Extension.SelectByID2(\"\", \"EDGE\", x, y, z, False, 0, _EMPTY, 0)：x,y,z 是边上一个点（米，z 取边中点），选中的是点命中的那条边。两条边共用一个端点时，端点只选中其中一条（实测 40×20×10 方块的 4 条竖棱：(30,-10) 和 (-10,10) 用 z=5 的边中点能选，(-10,-10) 用 z=5 和任何 z∈{1,2.5,5,7.5,9}mm、(±0.8/±1mm 内移) 全部返回 False，同一顶点邻边抢点）。fillet_edges / chamfer_edges（MCP，无参，吃当前选中的边）：一条边一次操作，圆角 R2 在 10mm 竖棱上实测 -8.584mm³、倒角 3mm×45° -45.0mm³，特征树每次新增一个 Fillet/Chamfer 特征。体积闸门看不见这些小特征（<0.5% 容差），判据 = 选中（SelectByID2 返回 True）+ 特征数 +1，不是 expect_mm3。",
+   "instead": "四条竖棱全部要圆角时，逐条选、逐条调：能选中的边照做；点选不中的那条换一个共享顶点不占用的边中点再试，实在选不中就在 inferred 里写明「第 k 条边在 SolidWorks 里选不中（端点被相邻边抢占），本次只做了其余 N-1 条」。不要在选边失败时给 expect_mm3 里扣满 4 条边的量。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-033",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "FeatureCut4",
+    "signature",
+    "through-all"
+   ],
+   "statement": "FeatureCut4 在本机要 27 个参数；仓库里流传的 24 参与 26 参形态都会抛 com_error -2147352561『非选择性的参数』。第 4 参是终止条件：1 = 完全贯穿（一个方向），0 = 盲切且深度取第 6 参。第 2 参 flip=True 会切掉『除轮廓以外』的一切（471.239 mm3 的孔变成 21128.761 mm3 的体积损失）。",
+   "instead": "doc.FeatureManager.FeatureCut4(True, flip, reverse, 1 if through else 0, 0, 0.0 if through else depth*_M, 0.0, False,False,False,False, 0.0,0.0, False,False,False,False, False,False,False, False,False,False, t0, offset*_M, False, False) —— 贯穿时深度位写 0.0，不要写深度。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-034",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "through-all",
+    "ReverseDir",
+    "plane",
+    "direction"
+   ],
+   "statement": "从基准面起切时**切除的默认方向是 −Z**，ReverseDir（第 3 参）为 False 时一个都不切掉（体积不变）；同一张草图 ReverseDir=True 就切掉。另一条实测：Ø10 通孔 ReverseDir=True 切掉 471.239（正确）。反过来，画在实体顶面上的草图 ReverseDir=True 又变成切不掉。平面方向本身另行实测（runs/_cut_dir_probe.py，2026-11-24，前视基准面 φ10 草图 + z 0..20 的块）：ReverseDir=False 72000 → 72000；ReverseDir=True 切掉 785.398（= π·5²·10）；T0=3 + StartOffset=20 也切掉 785.398。注意拉伸是另一个方向（+Z，runs/_plane_axis_probe.py），两句话不矛盾。",
+   "instead": "reverse 跟着草图所在的面走：前视/右视等基准面 -> True；实体面 -> False。另一条实测可行的路是 T0=3 + StartOffset 落在零件 +z 面（probe_cone5 的翻边孔配方）。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-035",
+   "area": "solidworks",
+   "tags": [
+    "revolve",
+    "revolve-cut",
+    "FeatureRevolve2",
+    "IsCut"
+   ],
+   "statement": "旋转切除要用 FeatureRevolve2 的第 4 参 IsCut=True（20 个参数），不是 FeatureRevolveCut2：后者只接受 10 个参数、返回 None、什么都不建，11 个以上直接报『无效的参数数目』。SW-005 说 FeatureRevolve2 返回 None 建不出特征，那是选择与轮廓的问题；同一调用在轮廓闭合、中心线在草图内时稳定建模。",
+   "instead": "doc.FeatureManager.FeatureRevolve2(True, True, False, True, False, False, 0, 0, 6.283185307179586, 0.0, False, False, 0.0,0.0,0.0,0.0,0.0, True, True, True) —— IsCut 在第 4 位。旋转切除的体积与 Pappus 差 0.03%。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-036",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "arc",
+    "CreateArc",
+    "signature"
+   ],
+   "statement": "SketchManager.CreateArc 要 10 个参数：圆心 xyz、起点 xyz、终点 xyz、Direction（1 = 逆时针，-1 = 顺时针）。9 参形态不报错但建不出可用轮廓，后面那步切除才炸成『非选择性的参数』；方向选反会切出另一个形状（腰形孔 2118.584 变成 761.416）。",
+   "instead": "_s.CreateArc(cx, cy, 0, sx, sy, 0, ex, ey, 0, 1) —— 第 10 参永远显式写出来，闭合轮廓按逆时针排列。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-037",
+   "area": "solidworks",
+   "tags": [
+    "revolve",
+    "profile",
+    "closed",
+    "centreline"
+   ],
+   "statement": "回转实体要求闭合轮廓，且与中心线重合的那条边必须是直线：半球用『半径线 + 四分之一圆弧 + 轴线』三段闭合，体积 261799.388 = 2/3·π·50³，误差0.000%；同样的圆弧方向取反就一个特征都不建。开放轮廓回转不报错，只是不出实体。",
+   "instead": "画轮廓时先落到中心线上的两条直线，再用圆弧/折线连接；整球是圆弧 (0,0)->(0,-100)绕 (0,-50) 加一条中心线，523598.776 = 4/3·π·50³。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-038",
+   "area": "solidworks",
+   "tags": [
+    "feature",
+    "GetFeatures",
+    "ordering",
+    "selection",
+    "sketch"
+   ],
+   "statement": "FeatureManager.GetFeatures(False) 返回的是**整棵树**：索引 0 是『收藏』(FavoriteFolder)，接着是历史记录/选择集/传感器/设计活页夹/注解/光源/实体/材质/三个基准面/原点/Tables，然后才轮到几何特征，最后一个是 Configuration Table。在这台机器上几何部分的顺序是**树序（正序）**：草图1 在草图2 之前、特征紧跟在它自己的草图后面，不是倒序。所以 [-1] 不是最新特征（是 Configuration Table），[0] 也不是。",
+   "instead": "要刚建好的草图名就调 _profiles()（按 str(_f.GetTypeName2) == 'ProfileFeature' 过滤，最后一项是新的那张）；要按位置取某一张，先按类型过滤再数序号，并且**先核对数量与自己的步骤表一致**——数量不符说明文档不是你以为的那个（旧文件没关、上一轮失败留下的），这时任何序号都是猜。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-039",
+   "area": "solidworks",
+   "tags": [
+    "document",
+    "close",
+    "CloseAllDocuments",
+    "GetDocuments"
+   ],
+   "statement": "关闭文档要调 sw.CloseAllDocuments(True)；sw.GetDocuments 是属性（返回元组），不是方法。文档累积到约 9 个以上就开始出怪事：28 个文档时连 FeatureExtrusion2 都报 com_error -2147352567『内部应用程序出错』，关干净后同一调用一次通过。",
+   "instead": "每轮/每次探针前后跑 runs/sw_close_all.py；它内部最多重试 3 轮并回读标题列表，只有回读为 [] 才算通过。",
+   "evidence": "runs/sw_close_all.py；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-040",
+   "area": "solidworks",
+   "tags": [
+    "shell",
+    "thin-wall",
+    "unavailable"
+   ],
+   "statement": "抽壳在本机没有任何 API：FeatureManager 上 InsertShell / InsertShell2 / FeatureShell / InsertFeatureShell 全部 AttributeError（getattr 探测，dir() 在活COM 对象上会抛 -2147319765）。",
+   "instead": "用双轮廓 + 两次拉伸表达：外壳一次拉伸建实心体，内腔用缩小一个壁厚的轮廓、从开口面往下切（深度 = H - t），开口那一面不切。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-041",
+   "area": "solidworks",
+   "tags": [
+    "rib",
+    "unavailable",
+    "silent-failure"
+   ],
+   "statement": "原生筋 InsertRib 在 FeatureManager 上存在，但 1~22 个参数全部无效：1~9 参抛『非选择性的参数』，10、11 参返回 None 静默不建，12~22 参抛『无效的参数数目』。草图开/关、mark 1/4、方向翻转都试过。",
+   "instead": "加强筋用三角形轮廓直接拉伸：1/2·底·高·厚，实测 2400.0 精确。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-042",
+   "area": "solidworks",
+   "tags": [
+    "loft",
+    "InsertProtrusionBlend2",
+    "surface",
+    "unavailable"
+   ],
+   "statement": "InsertProtrusionBlend2 接受 18 个参数，返回一个名为『放样1』、类型 Blend 的特征，1 个实体，但体积 0——它是曲面不是实体。前六个布尔参数改成 True 会返回 None 或抛『内部应用程序出错』，没有任何组合能出实体。",
+   "instead": "变径/过渡用回转轮廓表达：锥台画斜线，多段过渡把每段画进同一个回转轮廓的折线里。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-043",
+   "area": "solidworks",
+   "tags": [
+    "sweep",
+    "helix",
+    "unavailable"
+   ],
+   "statement": "扫掠实体在本机不可用：InsertSweptBoss / InsertSweptBoss2 / InsertSweptBoss3 / InsertSweptCut / InsertSweptCut2 在 doc、FeatureManager、SketchManager 上都不存在；只有 FeatureManager.InsertSweepSurface 在，调用抛『非选择性的参数』。doc.InsertHelix 和 doc.InsertProtrusionSwept4 存在，但没有扫掠实体，螺旋线变不成槽。",
+   "instead": "弯管拆成直段 + 弯头（弯头用回转表达）；螺旋槽用多个成角度的斜槽草图近似，一张草图里放 N 个旋转过的矩形一次切。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-044",
+   "area": "solidworks",
+   "tags": [
+    "draft",
+    "extrude",
+    "silent-failure"
+   ],
+   "statement": "FeatureExtrusion2 的第 13 参（拔模角，弧度）被静默忽略：40×30 截面、高 40 的拉伸传 5° 得到 48000.0 = 直棱柱，带拔模的解析值是 39876.6。参数不报错、不生效，和 SW-002 的起始偏移是同一类故障。",
+   "instead": "锥度画进草图：画上大下小的梯形截面，靠草图形状产生拔模。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-045",
+   "area": "solidworks",
+   "tags": [
+    "mirror",
+    "silent-failure",
+    "selection",
+    "unavailable"
+   ],
+   "statement": "实体镜像在本机是实测到位的静默空操作，不是选择问题：60×60×6 板切 Ø10 通孔后（体积 21600 -> 21128.761，切除 471.239 正确），选中切除特征（BODYFEATURE mark 4）+ 右视基准面（PLANE mark 1），SelectionManager.GetSelectedObjectCount2(-1) == 2、类型 ['22','4'] 都正确；InsertMirrorFeature2 参数个数扫描 1~12：1~4 抛『非选择性的参数』、5 返回 None、6~12 抛『无效的参数数目』。四种布尔组合含全 True 都是 None；特征树 31 -> 31，体积 0 变化，实体数 1。SW-016 是它的前一半证据。",
+   "instead": "镜像用坐标写出来：对称于 x=0 就是把 x 换成 -x 再画一遍；镜像孔直接在 (-x, y) 再放一个圆，和多孔同草图合并成一次切除。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-046",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "hole",
+    "sketch",
+    "array",
+    "gear"
+   ],
+   "statement": "一张草图里放多个互不重叠的闭合轮廓，可以被一次 FeatureCut4 全部切除：Ø40×60 圆柱上 8 个圆一次切掉 8794.7 mm3。孔阵列不需要每个孔一个特征，也不需要镜像/线性阵列 API（SW-017 两条都不可用）。",
+   "instead": "计算好每个孔心的 (x, y)，在同一张草图里循环 CreateCircleByRadius，然后一次 _cut(0, sketch)。多孔法兰、齿轮、螺栓孔圈都用这个写法。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-047",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "blind",
+    "through-all",
+    "cylinder"
+   ],
+   "statement": "回转体上的切除要用完全贯穿，不要用『比长度大一点』的盲切：Ø40×60 圆柱上一条8 宽 6 深的键槽，盲切 62 深只切掉 815.611 mm3，改贯穿（第 4 参 = 1、深度位 0.0）切掉 2815.611 mm3，与截面解析值一致（4·√384 + 400·asin(0.2) − 112 = 46.9268 mm² × 60）。",
+   "instead": "_cut(0, sketch) —— 深度 0 就是贯穿；盲切只用在沉头/台阶这类有确定的起止面的地方，并配 T0 + StartOffset。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-048",
+   "area": "solidworks",
+   "tags": [
+    "fillet",
+    "chamfer",
+    "FeatureFillet3",
+    "gate"
+   ],
+   "statement": "FeatureFillet3 收 11 个参数（半径*_M, 0, 0, 0, False,False,False,False,False,False,False），单条边和两个面（两个面 mark 都是 4）都能一次圆角：单边 Δ34.3，两面 Δ328.2，都只新增 1 个特征。圆角的体积变化远小于闸门的 0.5% 容差，闸门看不见它。",
+   "instead": "圆角/倒角的验收看特征树增量 + 选中的边/面证据（SW-032），不能只看体积。",
+   "evidence": "knowledge/facts.json SW-032；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-049",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "hole",
+    "sketch",
+    "array",
+    "bolt-circle",
+    "scale"
+   ],
+   "statement": "一张草图放 N 个互不重叠的圆，一次 FeatureCut4 全切掉，N 到 36 仍然成立：Ø200×20 圆盘上 36 个 φ6 孔（分布圆半径 70）一次切成，体积 628318.531 → 607961.01 mm³，与解析值 607961.012 差 0.000%，1 实体。（20 案例调查里只测到 8 个（case15）和 12 个（SC-010），所以『多孔同草图』的上限此前是未知的。）",
+   "instead": "孔阵列就按 SW-046 的写法循环 CreateCircleByRadius 一次切，36 个以内不用拆；拆不拆的唯一判据是**轮廓是否互不重叠**（重叠或相切会连成自交轮廓，FeatureCut4 返回 None，见 SC-019 的实测），不是轮廓个数。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-050",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "blind",
+    "face",
+    "ReverseDir",
+    "shell",
+    "pocket"
+   ],
+   "statement": "在实体**顶面**上开草图做**盲切**（第 4 参 = 0、深度在第 6 参），ReverseDir 必须为 False：ReverseDir=False 切出 80×80×50 方块上 70×70×40 的型腔，体积 320000 → 124000 mm³（解析 124000，误差 0.000%）；ReverseDir=True 时 FeatureCut4 直接返回 None（不是切错方向，是什么都不建）。这与 SW-034 在面上做**贯穿**切孔的方向规则一致（面 -> False、基准面 -> True），并且把那条规则从贯穿扩展到了盲切。",
+   "instead": "在实体面上开草图时，FeatureCut4 第 3 参一律 False；盲切深度写第 6 参、第 4 参写 0。抽壳的几何替代（SW-040）就是靠这一条成立：外壳实心拉伸 + 顶面草图内轮廓盲切 (T − 底厚)。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-051",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "EditSketch",
+    "property",
+    "method",
+    "com"
+   ],
+   "statement": "改一张**已存在**的草图只有一个入口：doc.EditSketch()（是**方法**，要加括号）。进编辑态之后 SketchManager.ActiveSketch、ActiveSketch.GetSketchSegments、doc.EditRebuild3 都是**属性**（加括号会抛 `'bool' object is not callable` 或『找不到成员』）。SketchManager.EditSketch / SketchManager.OpenSketch / FeatureManager.EditFeature 在这台机器上**不存在**（AttributeError）。",
+   "instead": "doc.ClearSelection2(True) -> Extension.SelectByID2(name, 'SKETCH', 0,0,0, False, 0, _EMPTY, 0) -> doc.EditSketch() -> 删段/重画 -> SketchManager.InsertSketch(True) -> 读 doc.EditRebuild3。实测(P3e/P10)：删掉段重画后下游切除**自动跟着新草图重算**，不用手动重建。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-052",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "edit",
+    "depth",
+    "feature",
+    "incremental"
+   ],
+   "statement": "原地重画草图只改得动**草图里的几何**：圆半径、矩形对角点、线段、圆弧。**改不到特征参数**——拉伸深度、切除深度、through_all、草图所在面，这些是特征自己的参数，重画草图不会动它们。实测(P11)：只改深度时重画草图后体积仍是旧值(320000.0)，闸门以 20% 偏差拒绝。",
+   "instead": "改深度这类请求照实写成 edit_step（整步替换），不要为了『看起来能增量』去追加一步或改写草图来凑——那会得到形状不对的零件。执行层会自己判断走增量还是整表重放，并在页面上写明原因。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-053",
+   "area": "solidworks",
+   "tags": [
+    "extrude",
+    "FeatureExtrusion2",
+    "T0",
+    "StartOffset",
+    "offset"
+   ],
+   "statement": "FeatureExtrusion2 的**第 21 参**才是起始条件（T0），**第 22 参**才是 StartOffset（米），第 23 参是 FlipStartOffset。实测（runs/probe_offset_extrude.json，五个变体）：T0=3 + 偏移 75 → 板落在 z 75..90；T0=3 + 偏移 75 + flip → z -75..-60；**T0=2 或 T0=4 配同样的偏移会被接受但静默忽略**，板仍在 z 0..15，不报任何错。T0=3 配一个 0 偏移会让整个调用返回 None（案例 C105）。",
+   "instead": "要离开草图面就写 第21参=3、第22参=偏移米数；偏移是 0 就把第 21 参写成 0。**不要按记忆数位置**：2026-11-18 这条记录本身的 4/7 就是错的，模型照做后 FeatureExtrusion2 返回 None。全 23 个位置见 knowledge/script_manual.md §9.3。",
+   "evidence": "knowledge/script_manual.md §9.3；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-054",
+   "area": "solidworks",
+   "tags": [
+    "sketch",
+    "plane",
+    "axis",
+    "基准面",
+    "前视",
+    "上视",
+    "extrude"
+   ],
+   "statement": "三个基准面的**拉伸方向**（法线）：前视基准面 = +Z，上视基准面 = +Y，右视基准面 = +X。所以「在哪个面上画」决定了拉伸出来的轴向：要轴向沿 Z 就在**前视**上画圆再拉伸；画在**上视**上，轴向就是 Y。真机实测 2026-11-24（runs/_plane_axis_probe.py，三面各画 φ40 圆拉伸 10）：前视 bbox z 0..10、上视 y 0..10、右视 x 0..10。**这只说拉伸**：同一个面上的 FeatureCut4 默认往反方向走（见 SW-025/SW-034），切除要显式翻 ReverseDir 或用 StartOffset 从远端面往回切。",
+   "instead": "轴向沿 Z 的板/柱/圆盘 → 前视基准面；轴向沿 X 的 → 右视基准面。**例外**：回转（FeatureRevolve2）的轴是画在草图平面**内**的中心线，不是平面法线，所以 C419 那种轴在前视/上视上画中心线都可以。",
+   "evidence": "同一夜 C419 把中心线画在上视基准面上做回转，结果正确。；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-055",
+   "area": "solidworks",
+   "tags": [
+    "fillet",
+    "chamfer",
+    "edge",
+    "Select4",
+    "GetEdges",
+    "圆角",
+    "倒角"
+   ],
+   "statement": "点选边会漏：60×40×100 方块的四条竖棱，用 SelectByID2('','EDGE',x,y,z) **任何点都只成 3 条**（换高度、换 x/y、枚举 GetEdges 后取中点都一样），固定缺 (-30,-20) 那个角 —— 顶点被相邻边占住。改成拿 Edge 对象本身 `_ed.Select4(True, _EMPTY)`：**4/4 全中**，一次 FeatureFillet3 做掉四条，体积 240000 → 239227.433，与 4*(3²−π·3²/4)*100 逐位吻合。另：`Edge.GetCurveParams2` 与 `GetStartVertex` 在本机是**属性**，当方法调用会报 com_error -2147352573「找不到成员」。 **圆边**：`GetCurveParams2` 的起点终点相同（第 4~6 个数重复前三个）、参数跨度 2π；`GetCurve.IsCircle` 为 True，圆心/法向/半径在 `CircleParams[0:7]`。φ100×20 圆盘上下两条圆边 Select4 均 True。**筛边条件过窄会一条都选不到且不报错**（实测：把竖棱判据套到圆盘上，C434 从绿变红）。",
+   "instead": "圆角/倒角一律 GetEdges → 按几何挑边（直边看跨度，圆边看端点重合）→ Select4 追加 → 选完再调一次工具；调用前必须 `GetSelectedObjectCount2(-1)` > 0，0 就换判据而不是硬调工具。",
+   "evidence": "knowledge/script_manual.md §11.1b；另有部分历史产物未随公开包分发"
+  },
+  {
+   "id": "SW-056",
+   "area": "solidworks",
+   "tags": [
+    "cut",
+    "FeatureCut4",
+    "signature",
+    "arity",
+    "参数位置"
+   ],
+   "statement": "FeatureCut4 在本机是 **27 个参数**，位置表和 FeatureExtrusion2 的 23 参表不同：第 4 参=终止条件(0 盲切/1 完全贯穿)、第 6 参=深度(贯穿时写 0.0)、**第 24 参=T0、第 25 参=StartOffset(米)、第 26 参=FlipStartOffset**。实测统计 49 次成功的调用全部 27 参，第 24 参恒为 3、第 26 参恒为 False。把拉伸的位置表套过来（T0 写到第 23 参、偏移写到第 24 参）会抛 com_error -2147352561『非选择性的参数』，整轮重建白跑。",
+   "instead": "切除一律照抄 script_manual.md §9.4b 那条 27 参调用再改数字；数到 T0 的位置必须是 24。贯穿孔把深度位写 0.0，盲切才写深度。",
+   "evidence": "historical_unreleased（未随公开包分发）"
+  },
+  {
+   "id": "SW-057",
+   "area": "solidworks",
+   "tags": [
+    "com",
+    "import",
+    "guardrail",
+    "safety",
+    "安全"
+   ],
+   "statement": "COM 步骤是在 SolidWorks 的 MCP 进程里 exec 的，而离线的三道校验（ASCII、compile、符号表拼写检查）**全都放行** `import os; os.system(...)`（实测 runs/_probe_com_screening.py 四个探针全 PASS）。也就是说在 2026-11-23 之前，模型写的一行代码可以在本机执行任意命令，而这一轮还会报告成功。",
+   "instead": "sw_script.check_imports 现在只允许 json / math / win32com.client / pythoncom / time（清单来自实测：所有成功的步骤只 import 这四个，json 507 次、win32com.client 492、pythoncom 492、math 151）。要三角函数用 `import math as _m`；读写文件交给 MCP 工具或 save_as。",
+   "evidence": "agent/sw_script.py check_imports；agent/sw_script_selftest.py 的 import 门用例；另有部分历史产物未随公开包分发"
+  }
+ ]
+}

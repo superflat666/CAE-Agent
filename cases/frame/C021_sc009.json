@@ -1,0 +1,31 @@
+{
+ "id": "C021",
+ "family": "frame",
+ "why": "方管立柱（SC-009 的核心）：方管 = 外方减内方，一次拉伸两个轮廓",
+ "turns": [
+  {
+   "sentence": "建一根 40×40、壁厚 4mm、高 300mm 的方管立柱，底面在 z=0",
+   "expect": {
+    "volume_mm3": 172800.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -20,
+     -20,
+     0,
+     20,
+     20,
+     300
+    ]
+   }
+  }
+ ],
+ "ref": "SC-009",
+ "cites": [
+  "SC-009",
+  "SW-023"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（方管立柱实测，SC-009 全件 5436072.213）",
+ "known_issue": "T1: the model expected 576000.0; SolidWorks measured 172800.0, which is the TRUE square-tube volume (40*40 - 32*32) * 300 = 576 * 300. 576000 is 576 * 1000, i.e. the wall cross-section multiplied by 1000 instead of the 300 mm height. Geometry right, arithmetic wrong -- the sixth instance tonight (C001/C004/C005/C014/C017). Measured 2026-11-17 (run 20261117_174727)."
+}

@@ -1,0 +1,67 @@
+{
+ "id": "C306",
+ "family": "holes",
+ "why": "板两面各一个锥沉（上下各一座）",
+ "turns": [
+  {
+   "sentence": "建一块 120×120×10 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=120*120*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -60,
+     -60,
+     0,
+     60,
+     60,
+     10
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板中心打一个 φ12 的贯穿通孔",
+   "expect": {
+    "volume_mm3": "=120*120*10 - pi*6**2*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -60,
+     -60,
+     0,
+     60,
+     60,
+     10
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "孔的两端各做一个 90° 锥沉，大端都是 φ24、各深 5mm",
+   "expect": {
+    "volume_mm3": "=120*120*10 - pi*6**2*10 - 2*(pi*5/3*(12**2 + 12*7 + 7**2) - pi*6**2*5)",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -60,
+     -60,
+     0,
+     60,
+     60,
+     10
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "exercises": [
+  "F2"
+ ],
+ "cites": [
+  "SC-017"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave4_cases.py",
+ "derivation_note": "两个锥座各自扣掉孔内那一段，所以括号乘 2；孔本身只减一次。"
+}

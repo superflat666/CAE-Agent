@@ -1,0 +1,380 @@
+{
+  "version": 2,
+  "status": "Proposed; real software acceptance pending (SolidWorks 2025 / Abaqus 2020 target)",
+  "cases": [
+    {
+      "id": "P01",
+      "geometry": "Box x=0..40, y=0..20, z=0..10 mm",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "pressure_mpa": 2,
+        "fixed_face": "xmin",
+        "loaded_face": "xmax"
+      },
+      "expected_reaction_n": [
+        400,
+        0,
+        0
+      ],
+      "note": "Nominal area 200 mm2; positive compressive pressure."
+    },
+    {
+      "id": "F01",
+      "geometry": "Same box as P01",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "concentrated_force",
+          "force_n": [
+            0,
+            -100,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "vertex",
+          "point_mm": [
+            40,
+            20,
+            10
+          ]
+        }
+      },
+      "expected_reaction_n": [
+        0,
+        100,
+        0
+      ],
+      "note": "Point load at existing corner; peak stress is mesh-dependent."
+    },
+    {
+      "id": "F02",
+      "geometry": "Same box as P01",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "aluminum",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "distributed_force",
+          "force_n": [
+            400,
+            0,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "face_point",
+          "point_mm": [
+            40,
+            10,
+            5
+          ]
+        }
+      },
+      "expected_reaction_n": [
+        -400,
+        0,
+        0
+      ],
+      "note": "Uniform general traction of nominal 2 MPa in +X, not compressive pressure."
+    },
+    {
+      "id": "F03",
+      "geometry": "P01 with through-hole along Z; center (20,10), radius 4 mm",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 7497.345175425633,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 1,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "distributed_force",
+          "force_n": [
+            100,
+            0,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "hole_wall",
+          "point_mm": [
+            20,
+            14,
+            5
+          ],
+          "radius_mm": 4
+        }
+      },
+      "expected_reaction_n": [
+        -100,
+        0,
+        0
+      ],
+      "note": "Select interior wall point; if split into multiple faces only selected face is loaded. Inspect actual selection."
+    },
+    {
+      "id": "F04",
+      "geometry": "Cylinder along Z; center (0,0), radius 10 mm, length 40 mm, z=0..40",
+      "bbox_mm": [
+        -10,
+        -10,
+        0,
+        10,
+        10,
+        40
+      ],
+      "volume_mm3": 12566.370614359173,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 1,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "distributed_force",
+          "force_n": [
+            100,
+            0,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "zmin"
+        },
+        "loaded_region": {
+          "kind": "cylinder_wall",
+          "point_mm": [
+            0,
+            10,
+            20
+          ],
+          "radius_mm": 10
+        }
+      },
+      "expected_reaction_n": [
+        -100,
+        0,
+        0
+      ],
+      "note": "Inspect outer wall, not cap or seam."
+    },
+    {
+      "id": "R01",
+      "geometry": "Same box as P01",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "reference_force",
+          "force_n": [
+            400,
+            0,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "coupled_reference",
+          "surface": {
+            "kind": "extreme",
+            "face": "xmax"
+          },
+          "reference_point": {
+            "kind": "face_centroid"
+          },
+          "coupling": "distributing"
+        }
+      },
+      "expected_reaction_n": [
+        -400,
+        0,
+        0
+      ],
+      "expected_rp_mm": [
+        40,
+        10,
+        5
+      ],
+      "note": "Inspect actual RP and coupling surface/type. Rigid face motion for kinematic; R03 introduces a lever arm; force balance alone does not validate moment."
+    },
+    {
+      "id": "R02",
+      "geometry": "Same box as P01",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "reference_force",
+          "force_n": [
+            400,
+            0,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "coupled_reference",
+          "surface": {
+            "kind": "extreme",
+            "face": "xmax"
+          },
+          "reference_point": {
+            "kind": "face_centroid"
+          },
+          "coupling": "kinematic"
+        }
+      },
+      "expected_reaction_n": [
+        -400,
+        0,
+        0
+      ],
+      "expected_rp_mm": [
+        40,
+        10,
+        5
+      ],
+      "note": "Inspect actual RP and coupling surface/type. Rigid face motion for kinematic; R03 introduces a lever arm; force balance alone does not validate moment."
+    },
+    {
+      "id": "R03",
+      "geometry": "Same box as P01",
+      "bbox_mm": [
+        0,
+        0,
+        0,
+        40,
+        20,
+        10
+      ],
+      "volume_mm3": 8000,
+      "spec": {
+        "material": "steel",
+        "seed_mm": 2,
+        "elem_type": "C3D10",
+        "study": false,
+        "load": {
+          "kind": "reference_force",
+          "force_n": [
+            0,
+            -100,
+            0
+          ]
+        },
+        "fixed_region": {
+          "kind": "extreme",
+          "face": "xmin"
+        },
+        "loaded_region": {
+          "kind": "coupled_reference",
+          "surface": {
+            "kind": "extreme",
+            "face": "xmax"
+          },
+          "reference_point": {
+            "kind": "coordinate",
+            "point_mm": [
+              45,
+              10,
+              5
+            ]
+          },
+          "coupling": "distributing"
+        }
+      },
+      "expected_reaction_n": [
+        0,
+        100,
+        0
+      ],
+      "expected_rp_mm": [
+        45,
+        10,
+        5
+      ],
+      "note": "Inspect actual RP and coupling surface/type. Rigid face motion for kinematic; R03 introduces a lever arm; force balance alone does not validate moment."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "C408",
+ "family": "holes",
+ "why": "板 + 2 个 φ10 通孔（2 个轮廓）",
+ "turns": [
+  {
+   "sentence": "建一块 100×100×10 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=100*100*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50.0,
+     -50.0,
+     0,
+     50.0,
+     50.0,
+     10
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板上打 2 个 φ10 的贯穿通孔，孔心分别在 (30, 30)、(-30, -30)",
+   "expect": {
+    "volume_mm3": "=100*100*10 - pi*5**2*10 - pi*5**2*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50.0,
+     -50.0,
+     0,
+     50.0,
+     50.0,
+     10
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-049"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

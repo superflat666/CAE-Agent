@@ -1,0 +1,67 @@
+{
+ "id": "C309",
+ "family": "frame",
+ "why": "两个不同高度的柱上盖一块板：柱子高度差让顶板必须倾斜？不是 —— 等高柱，但柱高由句子给出，不是默认值",
+ "turns": [
+  {
+   "sentence": "建一块 300×200×12 的底板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=300*200*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     12
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板顶面立两根 20×20 的方柱，中心在 x=±100、y=0，柱底 z=12、柱顶 z=62",
+   "expect": {
+    "volume_mm3": "=300*200*12 + 2*20*20*50",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     62
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在两根柱顶上盖一块 280×160×12 的板，板底 z=62、板顶 z=74",
+   "expect": {
+    "volume_mm3": "=300*200*12 + 2*20*20*50 + 280*160*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     74
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "exercises": [
+  "F3"
+ ],
+ "cites": [
+  "SC-009"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave4_cases.py",
+ "derivation_note": "顶板偏移 62；柱净高 50（62−12）。"
+}

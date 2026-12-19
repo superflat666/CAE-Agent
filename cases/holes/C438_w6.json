@@ -1,0 +1,51 @@
+{
+ "id": "C438",
+ "family": "holes",
+ "why": "圆周均布 8 个 φ24 通孔（分布圆 φ170）：没有阵列 API，8 个圆必须都写出来",
+ "turns": [
+  {
+   "sentence": "建一块 240×240×18 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=240*240*18",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -120,
+     -120,
+     0,
+     120,
+     120,
+     18
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 φ170 的分布圆上均匀打 8 个 φ24 的贯穿通孔，从 0° 开始每 45° 一个",
+   "expect": {
+    "volume_mm3": "=240*240*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18 - pi*12**2*18",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -120,
+     -120,
+     0,
+     120,
+     120,
+     18
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-017",
+  "SW-046"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

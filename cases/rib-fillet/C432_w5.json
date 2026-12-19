@@ -1,0 +1,49 @@
+{
+ "id": "C432",
+ "family": "rib-fillet",
+ "why": "底板 + 两块三角筋（体积只记录不判定：三角轮廓怎么画取决于模型）",
+ "turns": [
+  {
+   "sentence": "建一块 200×120×15 的底板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=200*120*15",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100,
+     -60,
+     0,
+     100,
+     60,
+     15
+    ],
+    "exec": "replay",
+    "status": "built",
+    "bodies": 1
+   }
+  },
+  {
+   "sentence": "在底板顶面沿 x 方向立一块三角筋：底边长 60、高 50、厚 12，贴在 y=-60 那一侧，从 z=15 起",
+   "expect": {
+    "status": "built",
+    "bodies": 1,
+    "steps_min": 2,
+    "bbox_mm": [
+     -100,
+     -60,
+     0,
+     100,
+     60,
+     65
+    ],
+    "bbox_tol_mm": 2.0,
+    "exec": "either"
+   }
+  }
+ ],
+ "cites": [
+  "SC-020",
+  "SW-041"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "task": "plate_hole",
+  "signature": "300x200x10_d20_s3_a0.8",
+  "metrics": [
+    "KT_gross",
+    "U3_MIN_mm"
+  ],
+  "meshes": [
+    {
+      "tag": "coarse",
+      "run_dir": "runs/2026-10-26_knife35/R6_coarse",
+      "elements": 1806,
+      "nodes": 10418,
+      "status": "PASS(no-calibration: completion only)",
+      "values": {
+        "KT_gross": 2.9464563369750976,
+        "U3_MIN_mm": -0.0002718479372560978
+      }
+    },
+    {
+      "tag": "fine",
+      "run_dir": "runs/2026-10-26_knife35/R1_fine",
+      "elements": 7092,
+      "nodes": 36457,
+      "status": "PASS",
+      "values": {
+        "KT_gross": 3.011053466796875,
+        "U3_MIN_mm": -0.00027213888824917376
+      }
+    }
+  ],
+  "rel_diff": {
+    "KT_gross": 0.021923667766987613,
+    "U3_MIN_mm": 0.0010702711082257459
+  },
+  "worst_rel": 0.021923667766987613,
+  "bands": [
+    {
+      "key": "KT_gross",
+      "rel": 0.021923667766987613,
+      "band": 0.03,
+      "ratio": 0.7307889255662537
+    },
+    {
+      "key": "U3_MIN_mm",
+      "rel": 0.0010702711082257459,
+      "band": 0.02,
+      "ratio": 0.05351355541128729
+    }
+  ],
+  "tol": 0.02,
+  "verdict": "PASS",
+  "binding": {
+    "key": "KT_gross",
+    "rel": 0.021923667766987613,
+    "band": 0.03,
+    "ratio": 0.7307889255662537
+  },
+  "method": "two-mesh fine/coarse relative difference (GCI needs three levels, which this project does not run per geometry)",
+  "env": {
+    "abaqus": "2020",
+    "element_type": "C3D20R"
+  },
+  "created": "2026-10-26T11:28:30",
+  "legacy": true,
+  "legacy_reason": "Two-mesh evidence, superseded in knife 7. From knife 7 on, every run solves three levels itself and agent/mesh_study.py judges the trend, so L2 no longer reads this file. It is kept because it is the only record of the 7092 -> 1806 comparison (nominal seed 3.0 -> 4.5, which turned out to be an element-count ratio of 3.93, not 1.5 -- the reason the ratio must be measured, not assumed)."
+}

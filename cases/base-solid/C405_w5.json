@@ -1,0 +1,69 @@
+{
+ "id": "C405",
+ "family": "base-solid",
+ "why": "底板 + 两个高度不同的凸台（φ30 到 z=62、φ20 到 z=92）：两个不同的偏移值",
+ "turns": [
+  {
+   "sentence": "建一块 300×200×12 的底板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=300*200*12",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     12
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板顶面 x=-80 处做一个 φ30 的凸台，从 z=12 长到 z=62",
+   "expect": {
+    "volume_mm3": "=300*200*12 + pi*15**2*50",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     62
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "再在底板顶面 x=80 处做一个 φ20 的凸台，从 z=12 长到 z=92",
+   "expect": {
+    "volume_mm3": "=300*200*12 + pi*15**2*50 + pi*10**2*80",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -150,
+     -100,
+     0,
+     150,
+     100,
+     92
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-053"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

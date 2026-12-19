@@ -1,0 +1,650 @@
+/* CAE modelling page -- self-contained, dark first, mirrors style.css tokens.
+   2026-11-25 DESIGN PASS: the same language as style.css (v2) -- warm
+   charcoal, terracotta accent, serif display voice, a radius scale, hairline
+   borders with a three-step elevation, and the same easing curve.  This page
+   is dark-only today (no toggle in model.html), so the dark half of
+   style.css's tokens is carried verbatim; if a light mode comes here, mirror
+   both blocks like style.css does. */
+
+:root {
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 17px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --t: 160ms cubic-bezier(.32, .72, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  --bg: #1f1e1c;
+  --panel: #262523;
+  --card: #2a2927;
+  --card-2: #333130;
+  --border: #3a3836;
+  --border-soft: rgba(255, 250, 240, .07);
+  --text: #f7f5f1;
+  --dim: #a8a49d;
+  --faint: #6f6b65;
+  --accent: #d97757;
+  --accent-dim: #a85c43;
+  --accent-soft: rgba(217, 119, 87, .14);
+  --ok: #58b06b;
+  --bad: #ef6a5c;
+  --warn: #dfa55e;
+  --user-bg: #35322e;
+  --user-border: rgba(255, 250, 240, .08);
+  --user-text: #f7f5f1;
+  --code-bg: #1a1918;
+  --shadow-1: 0 1px 1px rgba(0,0,0,.3), 0 6px 18px -10px rgba(0,0,0,.55);
+  --shadow-2: 0 2px 6px rgba(0,0,0,.35), 0 24px 56px -18px rgba(0,0,0,.75);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background:
+    radial-gradient(1100px 520px at 50% -12%, #33302c 0%, rgba(51,48,44,0) 64%),
+    linear-gradient(180deg, #232220 0%, #1b1a19 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  /* System font fallback stack. */
+  font: 14.5px/1.62 -apple-system, 'Segoe UI', 'Microsoft YaHei UI',
+        'PingFang SC', 'Noto Sans SC', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+}
+/* Claude's display voice: serif headings, CJK from a song face where the
+   machine has one (SimSun here) rather than a silent drop to sans. */
+h1, h2, h3, .box-head, .card-top, .cf-title, .mm-head {
+  font-family: Georgia, 'Songti SC', 'Source Han Serif SC',
+               'Noto Serif SC', SimSun, 'Microsoft YaHei', serif;
+  font-weight: 500;
+  letter-spacing: -.005em;
+}
+#app { display: flex; flex-direction: column; height: 100%; }
+
+/* ---------- top bar ---------- */
+#topbar {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 22px;
+  background: rgba(38, 37, 35, .74);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 1px solid var(--border-soft);
+}
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 600; }
+.logo {
+  background: var(--accent);
+  color: #fff; border-radius: var(--r-md);
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.title { font-size: 16px; }
+.sub { font-size: 11px; color: var(--faint); font-weight: 400; }
+#sw-dot {
+  display: flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border: 1px solid var(--border-soft);
+  border-radius: var(--r-pill); font-size: 12px; color: var(--dim);
+  cursor: pointer; user-select: none;
+  transition: border-color var(--t), color var(--t), background var(--t);
+}
+#sw-dot:hover { border-color: var(--border); color: var(--text); }
+#sw-dot::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--faint);
+}
+#sw-dot.alive::before { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
+#sw-dot.dead::before { background: var(--bad); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent); }
+#sw-dot.busy::before { background: var(--warn); animation: pulse 1.4s var(--ease) infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.dim { color: var(--dim); }
+.small { font-size: 12px; }
+/* a gate WARNING (2026-11-23): the turn passed, but something about it is
+   worth reading before signing the next one -- e.g. "the cut removed 60% more
+   material than the plan said".  Same weight as .dim so it does not shout. */
+.warn { color: var(--warn); }
+
+/* ---------- layout ---------- */
+#layout {
+  flex: 1; display: grid; min-height: 0;
+  grid-template-columns: 258px 1fr 308px;
+}
+#layout > aside, #layout > main { min-height: 0; overflow: auto; }
+#left {
+  border-right: 1px solid var(--border-soft);
+  padding: 16px 14px; display: flex; flex-direction: column; gap: 16px;
+}
+#right {
+  border-left: 1px solid var(--border-soft);
+  padding: 16px 14px; display: flex; flex-direction: column; gap: 16px;
+}
+#chat-col {
+  display: flex; flex-direction: column;
+  padding: 0;
+}
+/* the session banner: which task this middle pane belongs to */
+#chat-head {
+  padding: 12px 22px 0;
+  font-size: 11px; color: var(--faint);
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.msg .banner {
+  background: transparent; border: 1px solid var(--border-soft);
+  padding: 11px 15px; border-radius: var(--r-md);
+}
+.msg .banner .who { color: var(--faint); }
+.msg .banner .banner-lines { font-size: 12px; color: var(--dim);
+  white-space: pre-wrap; overflow-wrap: anywhere; }
+#chat { flex: 1; overflow: auto; padding: 22px 24px 10px; }
+/* 2026-11-12 night: the "back to newest" pill.  Floating over the bottom of
+   the transcript, only visible when the reader has scrolled up. */
+#btn-bottom {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 78px; z-index: 5;
+  background: var(--accent); color: #fff; border-color: var(--accent);
+  padding: 7px 16px; border-radius: var(--r-pill); font-size: 12px;
+  box-shadow: var(--shadow-2);
+}
+#btn-bottom[hidden] { display: none; }
+/* the chat column is the positioning context for that pill */
+#chat-col { position: relative; }
+
+.box {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+}
+.box-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px; font-size: 14.5px;
+}
+
+/* ---------- lists ---------- */
+.list { list-style: none; margin: 0; padding: 0; }
+.list li {
+  padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer;
+  border: 1px solid transparent;
+  transition: background var(--t), border-color var(--t);
+}
+.list li:hover { background: var(--card-2); }
+.list li.active {
+  background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  color: var(--text);
+}
+.list li .meta { font-size: 11px; color: var(--dim); }
+.list li.active .meta { color: var(--dim); }
+/* session row: title + its own 🗑 */
+.list li .row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-width: 0;
+}
+.list li .row > div:first-child, .list li .row > :first-child {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+}
+.list li .del {
+  flex: 0 0 auto; font-size: 12px; opacity: 0.35; cursor: pointer;
+  border-radius: var(--r-xs); padding: 0 4px;
+}
+.list li:hover .del { opacity: 1; }
+.list li .del:hover { background: color-mix(in srgb, var(--bad) 18%, transparent); }
+
+/* the delete-session dialog (custom, no confirm()) */
+.del-dialog {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(0, 0, 0, .55);
+  display: flex; align-items: center; justify-content: center;
+}
+.del-dialog .del-panel,
+.del-dialog { background: transparent; }
+.del-dialog > .del-title {
+  /* the dialog content is the wrapper itself */
+}
+.del-dialog {
+  padding: 18px;
+}
+.del-dialog .del-title {
+  font-size: 17px; margin-bottom: 6px;
+}
+.del-dialog .del-body {
+  margin: 10px 0; font-size: 13px; color: var(--dim); line-height: 1.6;
+}
+.del-dialog pre.del-files {
+  background: var(--code-bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm); padding: 10px 12px; margin: 8px 0;
+  font: 12px/1.6 'Cascadia Code', Consolas, monospace; white-space: pre-wrap;
+  word-break: break-all; overflow-wrap: anywhere; max-width: 460px;
+}
+.del-dialog .del-svg {
+  background: var(--code-bg); border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm); padding: 8px; margin: 8px 0;
+  max-width: 300px; overflow: hidden;
+}
+.del-dialog .del-svg svg { max-width: 100%; height: auto; }
+.del-dialog .del-actions {
+  display: flex; gap: 10px; justify-content: flex-end;
+  margin-top: 14px; align-items: center;
+}
+.del-dialog .del-yes.danger {
+  background: var(--bad); border-color: var(--bad); color: #fff;
+}
+.del-dialog .del-panel {
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg);
+  padding: 20px 22px;
+  max-width: 520px;
+  box-shadow: var(--shadow-2);
+}
+
+/* ---------- buttons ---------- */
+button {
+  font: inherit; color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm);
+  padding: 8px 15px;
+  cursor: pointer;
+  transition: color var(--t), border-color var(--t), background var(--t), transform var(--t);
+}
+button:hover { border-color: var(--accent); }
+button:active { transform: translateY(.5px); }
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+button.primary {
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+}
+button.primary:hover { background: var(--accent-dim); }
+button.mini { padding: 4px 10px; font-size: 12px; border-radius: var(--r-xs); }
+button.danger { background: transparent; border-color: color-mix(in srgb, var(--bad) 50%, transparent); color: var(--bad); }
+
+/* ---------- chat ---------- */
+.msg { margin: 14px 0; display: flex; }
+.msg.user { justify-content: flex-end; }
+.msg .bubble {
+  max-width: 76%;
+  min-width: 0;
+  padding: 11px 16px;
+  border-radius: var(--r-lg);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+/* every pre anywhere: text wraps inside its box, nothing escapes the
+   task frame (2026-11-12 overflow sweep) */
+pre, .msg .bubble pre, .card pre, .card .code-box, pre.raw-log,
+#tree-view, .step-body {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  min-width: 0;
+}
+.msg .bubble pre, .card .card-text { white-space: pre-wrap; }
+.msg.user .bubble {
+  background: var(--user-bg); color: var(--user-text);
+  border: 1px solid var(--user-border);
+  border-bottom-right-radius: var(--r-xs);
+}
+.msg.agent .bubble {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  border-bottom-left-radius: 0;
+}
+.msg .who {
+  font-size: 10.5px; color: var(--faint); margin-bottom: 4px;
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.msg.user .who { text-align: right; }
+
+/* ---------- plan card ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  margin: 12px 0;
+  max-width: 640px;
+  box-shadow: var(--shadow-1);
+}
+.card.amended { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.card .card-top {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-size: 15px;
+}
+.card .badge {
+  font-size: 11px; padding: 3px 9px; border-radius: var(--r-pill);
+  background: var(--card-2); color: var(--dim);
+  border: 1px solid var(--border-soft);
+}
+.card .badge.amend {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.card pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  margin: 10px 0;
+  white-space: pre-wrap; word-break: break-word;
+  font: 12.5px/1.65 'Cascadia Code', Consolas, 'Microsoft YaHei UI', monospace;
+  /* 2026-11-12 night: no max-height.  A truncated code box reads as "折叠"
+     and the user asked to see everything (Claude web style). */
+  max-height: none; overflow: visible;
+}
+/* card section ①: the text region above the code boxes */
+.card .card-text {
+  background: transparent; border: none; margin: 4px 0 10px;
+  white-space: pre-wrap; word-break: break-word;
+  font: 13.5px/1.65 'Microsoft YaHei UI', sans-serif;
+  color: var(--text); max-height: none; overflow: visible;
+}
+/* card section ③: one code box per step, python highlighted */
+.card .code-head {
+  font-size: 12px; font-weight: 600; color: var(--dim);
+  margin: 10px 0 3px;
+}
+.card .code-head.changed { color: var(--warn); }
+.card .code-box {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 0 0 4px;
+  white-space: pre-wrap; word-break: break-word;
+  font: 12px/1.6 "Cascadia Code", Consolas, monospace;
+  /* no truncation (2026-11-12 night) -- see the note on .card pre */
+  max-height: none; overflow: visible;
+}
+.code-box .tok-k { color: #e8907a; }   /* keyword */
+.code-box .tok-s { color: #a8c8a0; }   /* string */
+.code-box .tok-c { color: #8a8783; font-style: italic; }  /* comment */
+.code-box .tok-n { color: #dcb17a; }   /* number */
+/* the requirement's NEW segments, red */
+.req-new { color: var(--bad); font-weight: 600; }
+/* a build failure's raw log + the Chinese explanation under it */
+.fail-block { margin: 8px 0; }
+.fail-explain {
+  margin: 6px 0 10px; padding: 10px 14px; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 28%, transparent);
+  color: var(--warn); font-size: 13px; line-height: 1.6;
+}
+pre.raw-log {
+  background: color-mix(in srgb, var(--bad) 9%, var(--code-bg));
+  border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
+  border-radius: var(--r-sm);
+  padding: 10px 12px; margin: 6px 0 0;
+  white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+  font: 11.5px/1.6 'Cascadia Code', Consolas, monospace;
+  color: color-mix(in srgb, var(--bad) 72%, var(--text));
+  /* no truncation (2026-11-12 night): a failure log is evidence */
+  max-height: none; overflow: visible;
+}
+.card .file-line {
+  display: block; font-size: 13px; color: var(--accent);
+  padding: 8px 12px; border-left: 2px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  margin: 8px 0;
+}
+
+/* ---------- confirm bar ---------- */
+.confirm-bar {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+}
+.confirm-bar .row { display: flex; gap: 8px; align-items: center; }
+.confirm-bar textarea {
+  flex: 1; min-width: 0;
+  font: inherit; color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  resize: vertical; min-height: 36px;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+.confirm-bar textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.confirm-bar .hint { font-size: 11px; color: var(--faint); margin-top: 7px; }
+.confirm-bar.decided { opacity: .6; }
+.confirm-decision {
+  margin-top: 9px; font-size: 12px; color: var(--dim);
+}
+
+/* ---------- note / fail / result lines ---------- */
+.note-line, .fail-line, .result-line {
+  margin: 10px 0; padding: 10px 14px;
+  border-radius: var(--r-sm); font-size: 13px; line-height: 1.6;
+  border: 1px solid transparent;
+}
+.note-line {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 26%, transparent);
+  color: var(--warn);
+}
+/* the model's reading of the sentence -- the line being signed, not a note */
+.note-line.req-line {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+}
+.fail-line {
+  background: color-mix(in srgb, var(--bad) 11%, transparent);
+  border-color: color-mix(in srgb, var(--bad) 28%, transparent);
+  color: var(--bad);
+}
+.result-line {
+  background: color-mix(in srgb, var(--ok) 11%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 26%, transparent);
+  color: var(--ok);
+}
+.result-line .dim { color: var(--dim); }
+
+/* ---------- the live progress line ----------
+   One line that is REPLACED in place (never appended) while a turn waits:
+   planning, replay step k, measuring, merging, exporting.  It carries the
+   elapsed seconds, ticked locally so it moves even when the server is busy
+   inside one long SolidWorks call. */
+.progress {
+  margin: 10px 0; padding: 9px 13px; border-radius: var(--r-sm);
+  background: var(--card); color: var(--dim); font-size: 12.5px;
+  border: 1px solid var(--border-soft);
+}
+.progress .prog-spin { display: inline-block; margin-right: 6px; }
+.progress .prog-secs { color: var(--faint); font-variant-numeric: tabular-nums; }
+
+/* ---------- input bar ---------- */
+#input-bar {
+  display: flex; gap: 10px;
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--border-soft);
+  background: rgba(38, 37, 35, .74);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+#sentence {
+  flex: 1;
+  font: inherit; color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 11px 14px;
+  /* a textarea now (2026-11-23): Enter sends, Shift+Enter newlines, and the
+     box grows with the text up to max-height then scrolls (model.js
+     growSentence).  resize:none because dragging the corner fights the
+     growth; the height is managed. */
+  resize: none;
+  min-height: 42px;
+  max-height: 160px;
+  line-height: 1.55;
+  overflow-y: auto;
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--t), box-shadow var(--t);
+}
+#sentence:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-1);
+}
+
+/* ---------- model settings popover (2026-11-23) ---------- */
+#input-bar { position: relative; }
+.model-btn {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--faint);
+  white-space: nowrap;
+  transition: color var(--t), border-color var(--t), background var(--t);
+}
+.model-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.model-menu {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  width: 320px;
+  z-index: 40;
+  padding: 12px 14px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.model-menu[hidden] { display: none; }
+.model-menu .mm-head {
+  font-size: 13px; font-weight: 600; margin-bottom: 10px;
+}
+.model-menu .mm-row {
+  display: flex; align-items: center; gap: 8px;
+  margin: 7px 0; font-size: 12px; color: var(--faint);
+}
+.model-menu .mm-row > span { width: 60px; flex: none; }
+.model-menu .mm-row input {
+  flex: 1; min-width: 0;
+  font: inherit; font-size: 12px; color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 8px;
+}
+.model-menu .mm-row input:focus { outline: none; border-color: var(--accent); }
+.model-menu .mm-think { justify-content: space-between; }
+.model-menu .mm-foot {
+  display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px;
+}
+.model-menu .mm-status {
+  margin-top: 8px; font-size: 11.5px; line-height: 1.5;
+  color: var(--faint); word-break: break-all;
+}
+.model-menu .mm-status.ok { color: var(--ok, #3fb950); }
+.model-menu .mm-status.bad { color: var(--bad, #f85149); }
+
+/* the thinking switch (2026-11-16): a small GPT-style gear button.
+   lit = reasoning channel open, grey = fast path. */
+#btn-think {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--faint);
+  white-space: nowrap;
+}
+#btn-think.on {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--code-bg);
+}
+
+/* ---------- session detail ---------- */
+.tree {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0 0;
+  font: 11.5px/1.7 "Cascadia Code", Consolas, monospace;
+  white-space: pre-wrap; word-break: break-all;
+  /* the right pane stays compact -- it is a summary, not the transcript */
+  max-height: 260px; overflow: auto;
+}
+/* the script-mode step table -- same pane, one row per step */
+.tree ol.steps { margin: 0; padding-left: 0; list-style: none; }
+.tree ol.steps > li { margin: 0 0 8px; }
+.tree .step-head { font-weight: 600; }
+.tree .step-body {
+  margin: 2px 0 0; padding: 4px 6px;
+  background: rgba(127, 127, 127, 0.08);
+  border-radius: 6px;
+  white-space: pre-wrap; word-break: break-all;
+  max-height: 140px; overflow: auto;
+}
+.svg-box {
+  min-height: 60px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.svg-box:empty::after {
+  content: "（还没有线框）";
+  color: var(--faint); font-size: 12px;
+}
+
+/* ---------- gallery ---------- */
+.gallery {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.gallery .case {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px;
+  cursor: pointer;
+}
+.gallery .case:hover { border-color: var(--accent); }
+.gallery .case .name {
+  font-size: 12px; font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gallery .case .gsvg { margin: 6px 0; }
+.gallery .case .gsvg:empty::after {
+  content: "（无图）"; color: var(--faint); font-size: 11px;
+}
+.gallery .case .gsvg svg { max-width: 100%; }
+.gallery .case .gmeta { font-size: 11px; color: var(--dim); }
+
+/* narrow screens: two columns, gallery stacked under chat */
+@media (max-width: 1100px) {
+  #layout { grid-template-columns: 220px 1fr; }
+  #right { display: none; }
+}
+
+/* ---- element family + convergence switch (2026-12-03) -------------------
+   Four chips in the 320px 模型设置 popover.  They reuse the .think class, so
+   their on/off colours are the ones the thinking and solve chips already use;
+   only the WRAPPING is new -- without it four chips overflow the row and the
+   popover grows a horizontal scrollbar. */
+.model-menu .mm-family {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.model-menu .mm-family .think {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  font-size: 11px;
+  min-width: 0;
+}

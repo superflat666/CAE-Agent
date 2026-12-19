@@ -1,0 +1,62 @@
+{
+ "id": "C003",
+ "family": "holes",
+ "ref": "SC-017",
+ "why": "三步纯 COM：板 + 贯穿孔 + 锥座（旋转切除）。锥座是本机唯一能做沉头的办法（没有 HoleWizard 的锥沉）",
+ "cites": [
+  "SC-017",
+  "SW-035"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-017 实测）+ 2026-11-17（五案例验收）",
+ "turns": [
+  {
+   "sentence": "做一块 60×60×6 的板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 21600.0,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     6
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板中心打一个 φ10 的贯穿通孔",
+   "expect": {
+    "volume_mm3": 21128.761,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     6
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "再把孔口做成 90° 锥沉，锥沉后大端直径 φ20",
+   "expect": {
+    "volume_mm3": 20605.162,
+    "bbox_mm": [
+     -30,
+     -30,
+     0,
+     30,
+     30,
+     6
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "known_issue": "FOUR DIFFERENT OUTCOMES from the same sentence across three runs, which is the finding. Run 20261117_171011: T3's generated cone-sink COM step cut NOTHING (volume identical to T2, no error). Run 20261117_174143: T3 came out in a ROTATED FRAME -- T1/T2 measured bbox [-30,0,0 .. 30,60,6] (plate standing in the YZ frame) and T3 measured [-30,0,-10 .. 30,60,10], so z went negative; volume 21458.8 vs 20736.1. Run 20261117_174143 T1: the very first plate came out as [-30,0,0 .. 30,60,6] instead of the expected x -30..30 y -30..30 -- the model put the 60x60 plate in a different sketch frame. None of these is the executor's; the model is nondeterministic on the frame and on the generated COM step."
+}

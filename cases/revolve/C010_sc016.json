@@ -1,0 +1,37 @@
+{
+ "id": "C010",
+ "family": "revolve",
+ "why": "键槽（SC-016）：前视基准面矩形贯穿切，与圆柱求交",
+ "turns": [
+  {
+   "sentence": "做一根 φ40×60 的圆柱",
+   "expect": {
+    "volume_mm3": 75398.224,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -20,
+     -20,
+     0,
+     20,
+     20,
+     60
+    ]
+   }
+  },
+  {
+   "sentence": "在圆柱上沿轴向车一个键槽：宽 8mm、深 6mm、全长通",
+   "expect": {
+    "exec": "either",
+    "status": "built",
+    "bodies": 1
+   }
+  }
+ ],
+ "ref": "SC-016",
+ "cites": [
+  "SC-016"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-016 实测 72582.613，本案例第 2 轮只记体积）"
+}

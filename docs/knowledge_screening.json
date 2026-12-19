@@ -1,0 +1,576 @@
+{
+  "status": "v1.0 public candidate: 20 recipes and 83 facts retained. Historical real-machine artefacts are not distributed; each citation either points at a shipped file or says what is absent. Retrieval is unchanged (facts.search() does not score evidence).",
+  "samples": [
+    {
+      "id": "SC-001",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-002",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-003",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-004",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-005",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-006",
+      "disposition": "owner_cleared_generic_geometry_candidate",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-007",
+      "disposition": "owner_cleared_generic_geometry_candidate",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-008",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-009",
+      "disposition": "owner_cleared_generic_geometry_candidate",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-010",
+      "disposition": "owner_cleared_generic_geometry_candidate",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-011",
+      "disposition": "owner_cleared_generic_geometry_candidate",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-012",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-013",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-014",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-015",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-016",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-017",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-018",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-019",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    },
+    {
+      "id": "SC-020",
+      "disposition": "candidate_generic",
+      "flagged_code_patterns": 0,
+      "evidence_status": "recipe text and gate numbers retained; the run artifact that produced them is not distributed",
+      "static_review": "COM scripts parsed without execution; no matched absolute Windows path, UNC, URL or email string literals; historical evidence still pending review"
+    }
+  ],
+  "facts": [
+    {
+      "id": "SW-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "shipped_fixture: cites runs/2026-11-06_knife15/_probe/PROBE_API.md, which IS distributed as a geometry-test fixture"
+    },
+    {
+      "id": "SW-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-003",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-004",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-005",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-006",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-007",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-008",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-009",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-010",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "shipped_source: the evidence is agent/cad_features.py, distributed with the package; no run artifact is cited"
+    },
+    {
+      "id": "SW-011",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-012",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-013",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-014",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical_unreleased: the measurement (section 5 submit-path matrix) is described in the fact; the private skill note is not distributed"
+    },
+    {
+      "id": "AB-003",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-004",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-005",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-006",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-007",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-008",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-009",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-010",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-011",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "AB-012",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "MS-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "MS-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "MS-003",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "GD-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "requirement_record: the evidence is the owner's stated hard requirement plus the three cad_stage gates; nothing to distribute"
+    },
+    {
+      "id": "GD-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "partial: runs/2026-11-06_knife15 ships only the geometry probe fixture; the measured run behind the 1,696,691 mm3 difference is not distributed"
+    },
+    {
+      "id": "GD-003",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "GD-004",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "GD-005",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "UN-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "UN-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "OR-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "OR-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "RP-001",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "RP-002",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "requirement_record: the evidence is the owner's 2026-11-09 product requirement; nothing to distribute"
+    },
+    {
+      "id": "SW-015",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-016",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-017",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-018",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-019",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-020",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-021",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-022",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-023",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-024",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-025",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-026",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-027",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-028",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-029",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-030",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-031",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-032",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-033",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-034",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-035",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-036",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-037",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-038",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-039",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "mixed: runs/sw_close_all.py IS distributed; the probe_api_sig9..sig11 JSON evidence is not"
+    },
+    {
+      "id": "SW-040",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical_unreleased: runs/probe20/case18.json is not distributed"
+    },
+    {
+      "id": "SW-041",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-042",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-043",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical_unreleased: runs/probe20/case12/14.json and probe_loft2.json are not distributed"
+    },
+    {
+      "id": "SW-044",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-045",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-046",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-047",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-048",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-049",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-050",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-051",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-052",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-053",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-054",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-055",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-056",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    },
+    {
+      "id": "SW-057",
+      "disposition": "candidate compatibility or engineering knowledge",
+      "evidence_status": "historical; public evidence not yet cleared"
+    }
+  ],
+  "cad_cases": {
+    "count": 102,
+    "turns": 222,
+    "families": {
+      "base-solid": 26,
+      "frame": 13,
+      "holes": 21,
+      "revolve": 18,
+      "rib-fillet": 6,
+      "thin-wall": 18
+    },
+    "metadata_files_at_root": 3,
+    "disposition": "retained; every case JSON scanned for session ids, absolute paths, private IPs and raw solver logs -- 0 hits (see _audit/kb_counts.json). Cases are definitions with parameters and expectations, not measured runs."
+  }
+}

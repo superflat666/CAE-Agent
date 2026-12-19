@@ -1,0 +1,31 @@
+{
+ "id": "C417",
+ "family": "revolve",
+ "why": "圆环 φ400/φ300 轴向 30，悬空在 z 200..230：偏移值远离草图面",
+ "turns": [
+  {
+   "sentence": "做一个圆环：外径 φ400、内径 φ300、轴向厚 30，占 z 200..230，轴线沿 Z",
+   "expect": {
+    "volume_mm3": "=pi*(200**2-150**2)*30",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -200,
+     -200,
+     200,
+     200,
+     200,
+     230
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-053"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

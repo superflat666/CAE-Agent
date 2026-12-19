@@ -1,0 +1,46 @@
+{
+ "id": "C017",
+ "family": "holes",
+ "why": "四个孔一张草图一次切：验证多轮廓不重叠即可一次成（SW-049）",
+ "turns": [
+  {
+   "sentence": "建一块 100×100×10 的平板，底面在 z=0",
+   "expect": {
+    "volume_mm3": 100000.0,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     10
+    ]
+   }
+  },
+  {
+   "sentence": "在板的四角各打一个 φ8 的通孔，位置在 (±35, ±35)",
+   "expect": {
+    "volume_mm3": 97989.381,
+    "tol_pct": 0.5,
+    "exec": "incr",
+    "status": "built",
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     10
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SW-049",
+  "SW-046"
+ ],
+ "known_issue": "INTERMITTENT. Run 20261117_173323: the model expected 96984.0 against the true 97989.381 and its own gate refused a correct part (T2 fell back). Run 20261117_174143, same sentence and same case file: T2 went incremental and landed 97989.381 exactly. So the model's arithmetic is not consistently wrong, it is NONDETERMINISTIC: a red here does not mean the code is broken, and a green does not mean it is fixed."
+}

@@ -1,0 +1,30 @@
+{
+ "id": "C007",
+ "family": "revolve",
+ "why": "半球封头（SC-013）：半径线 + 圆弧 + 轴线三段闭合，方向反了一个特征都不建",
+ "turns": [
+  {
+   "sentence": "做一个直径 100mm 的半球封头，球心在原点，开口朝 +Z",
+   "expect": {
+    "volume_mm3": 261799.388,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     50
+    ]
+   }
+  }
+ ],
+ "ref": "SC-013",
+ "cites": [
+  "SC-013"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-013 实测 261799.388）",
+ "known_issue": "FIXED 2026-11-18. The part was always correct (261799.388 = 2/3*pi*50^3); the export guard refused it because agent/sw_rebuild._step_extent expanded every STEP CIRCLE by its FULL radius. A hemisphere's meridional edge is a SEMIcircle stored as a full CIRCLE, so the reported extent reached z=-50 where the part only reaches 0. STEP says how much of the circle an edge uses via EDGE_CURVE's two VERTEX_POINTs; the expansion now follows the actual arc (agent/_step_bbox.circle_points, one implementation shared by the diagnostic and the guard). Verified: the guard now reports [-50,-50,0..50,50,50], matching the measurement, and the case passes on the real machine (run 20261118_095400). Regression over 91 last-turn STEP files: agreement unchanged at 85/91, nothing broken; the 6 remaining disagreements are pre-existing and mostly from session directories whose part.step was overwritten by later turns."
+}

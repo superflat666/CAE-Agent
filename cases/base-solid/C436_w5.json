@@ -1,0 +1,16 @@
+{
+ "id": "C436",
+ "family": "base-solid",
+ "why": "要求装配体：超出现有能力，必须 gap 而不是硬建",
+ "turns": [
+  {
+   "sentence": "把两个零件装配到一起，加三个螺栓固定",
+   "expect": {
+    "status": "gap"
+   }
+  }
+ ],
+ "cites": [
+  "SW-009"
+ ]
+}

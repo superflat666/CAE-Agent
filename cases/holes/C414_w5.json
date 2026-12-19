@@ -1,0 +1,69 @@
+{
+ "id": "C414",
+ "family": "holes",
+ "why": "同一块板两排各 5 个 φ10 孔，分两轮切：第二轮是纯追加",
+ "turns": [
+  {
+   "sentence": "建一块 160×120×10 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=160*120*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80,
+     -60,
+     0,
+     80,
+     60,
+     10
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在 y=30 一排打 5 个 φ10 贯穿孔，x 从 -50 到 50 每 25 一个",
+   "expect": {
+    "volume_mm3": "=160*120*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80,
+     -60,
+     0,
+     80,
+     60,
+     10
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "再在 y=-30 一排打 5 个同样的 φ10 贯穿孔",
+   "expect": {
+    "volume_mm3": "=160*120*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10 - pi*5**2*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -80,
+     -60,
+     0,
+     80,
+     60,
+     10
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-049"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

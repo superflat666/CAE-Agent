@@ -1,0 +1,22 @@
+# Python dependencies for the CAE agent's own code (agent/, webui/, scripts/).
+#
+# Python 3.10+ (developed on 3.15).  Windows only: the SolidWorks side talks COM
+# through pywin32 and the launchers are .cmd files.
+#
+# The two MCP servers are NOT installed from here -- they are separate projects
+# with their own venvs (see README section "The two MCP servers").  Pin mcp<2
+# here too: 2.x removed the @server.list_tools() decorators and both servers
+# (and this repo's client code) are written against 1.x.
+#
+# Versions below are the ones this repo was last validated with; the ranges are
+# deliberately loose so a newer patch release is not a broken clone.
+
+mcp>=1.0.0,<2.0.0
+httpx>=0.27,<1.0
+starlette>=0.37
+uvicorn>=0.30
+sse-starlette>=2.0
+pywin32>=306; platform_system == "Windows"
+
+# Independent STEP kernel: install requirements-step.txt in a separate
+# CPython 3.13 x64 venv (setup-step.cmd); do not install into either MCP venv.

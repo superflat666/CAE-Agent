@@ -1,0 +1,29 @@
+{
+ "id": "C008",
+ "family": "revolve",
+ "why": "圆环体（SC-014）：圆截面绕偏移轴回转",
+ "turns": [
+  {
+   "sentence": "做一个圆环体：截面圆半径 15mm，环心半径 100mm，绕 Z 轴",
+   "expect": {
+    "volume_mm3": 444132.198,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -115,
+     -115,
+     -15,
+     115,
+     115,
+     15
+    ]
+   }
+  }
+ ],
+ "ref": "SC-014",
+ "cites": [
+  "SC-014"
+ ],
+ "verified_on": "SW 2025 / 2026-11-11（SC-014 实测 444132.198）"
+}

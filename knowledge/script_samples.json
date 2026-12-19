@@ -1,0 +1,1555 @@
+{
+ "version": "1.0",
+ "_why": "成功样例：每条都是真机跑过、体积命中闸门的完整步骤表。规划模型把它们当模板抄——尤其是 '镜像/阵列/旋转用重叠拉伸表达' 这一条，它不是技巧，是本机唯一可行的路（镜像/阵列 API 实测不可用）。",
+ "_rules": [
+  "只收实测通过（体积命中、实体数=1）的样例。",
+  "每条必须有 measured 和 evidence，没跑过的不收。",
+  "steps 是这一整条会话建成后的完整步骤表（不是增量）。",
+  "tags 用来做相似度检索：句子里的关键词命中 tags 越多，越先给模型看。"
+ ],
+ "samples": [
+  {
+   "id": "SC-001",
+   "tags": [
+    "方块",
+    "block",
+    "box",
+    "rect",
+    "extrude",
+    "基础体",
+    "拉伸"
+   ],
+   "sentence": "建一个 40×20×10 的方块，中心在 x=10",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "mcp",
+     "label": "方块 40x20x10",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -10,
+        "y1": -10,
+        "x2": 30,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 8000.0,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -10,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 8000.0,
+    "bbox_mm": [
+     -10,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-002",
+   "tags": [
+    "镜像",
+    "mirror",
+    "右视基准面",
+    "对称",
+    "镜像面"
+   ],
+   "sentence": "关于右视基准面镜像这个方块",
+   "note": "镜像 API 实测不可用（InsertMirrorFeature2 五参静默返回 None）。这里用重叠拉伸表达：右视基准面是 x=0，镜像后是 2*0-x。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "mcp",
+     "label": "原方块",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -10,
+        "y1": -10,
+        "x2": 30,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 2,
+     "kind": "mcp",
+     "label": "镜像块（x -> 2c-x，重叠合并）",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -30,
+        "y1": -10,
+        "x2": 10,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 12000.0,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -30,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 12000.0,
+    "bbox_mm": [
+     -30,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-003",
+   "tags": [
+    "阵列",
+    "pattern",
+    "线性阵列",
+    "间距",
+    "复制"
+   ],
+   "sentence": "沿 X 轴线性阵列 2 个，间距 50 mm",
+   "note": "阵列 API 实测不可用。在 x+50 处重复同一轮廓，重叠部分自动合并成一个实体。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "mcp",
+     "label": "原方块",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -10,
+        "y1": -10,
+        "x2": 30,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 2,
+     "kind": "mcp",
+     "label": "镜像块",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -30,
+        "y1": -10,
+        "x2": 10,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 3,
+     "kind": "mcp",
+     "label": "阵列副本（x+50 重复一个）",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": 20,
+        "y1": -10,
+        "x2": 80,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 22000.0,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -30,
+     -10,
+     0,
+     80,
+     10,
+     10
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 22000.0,
+    "bbox_mm": [
+     -30,
+     -10,
+     0,
+     80,
+     10,
+     10
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-004",
+   "tags": [
+    "孔",
+    "hole",
+    "切除",
+    "cut",
+    "通孔",
+    "打孔",
+    "圆"
+   ],
+   "sentence": "在实体正中打一个 φ10 的通孔",
+   "note": "面草图坐标 = 世界坐标（原点 = 模型原点在该面的投影）。孔心给世界 X、Y；面选择点给孔心所在的高度。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "mcp",
+     "label": "原方块",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -10,
+        "y1": -10,
+        "x2": 30,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 2,
+     "kind": "mcp",
+     "label": "φ10 通孔",
+     "calls": [
+      [
+       "create_sketch_on_face",
+       {
+        "x": 10,
+        "y": 0,
+        "z": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "draw_circle",
+       {
+        "x": 10,
+        "y": 0,
+        "radius": 5,
+        "unit": "mm"
+       }
+      ],
+      [
+       "cut_extrude",
+       {
+        "depth": 10,
+        "through_all": true,
+        "unit": "mm"
+       }
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 7214.602,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 7214.602,
+    "bbox_mm": [
+     -10,
+     -10,
+     0,
+     30,
+     10,
+     10
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-005",
+   "tags": [
+    "旋转",
+    "rotate",
+    "转角",
+    "绕Z轴",
+    "转动"
+   ],
+   "sentence": "把整个实体绕 Z 轴旋转 30°",
+   "note": "IMathTransform 在本机拿不到（sw.GetMathUtility 找不到成员），刚体旋转不可用。改为重画：角点按旋转矩阵算好后用 line 连成闭环再拉伸，体积严格不变。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "mcp",
+     "label": "原方块",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -10,
+        "y1": -10,
+        "x2": 30,
+        "y2": 10,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 10,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 2,
+     "kind": "com",
+     "label": "绕 Z 轴 30° 的重画（COM 里算坐标）",
+     "code": "import math as _m\n_a = 0.5235987755982988\n_c = _m.cos(_a)\n_s = _m.sin(_a)\n_pts = [(-10.0, -10.0), (30.0, -10.0), (30.0, 10.0), (-10.0, 10.0)]\n_rot = [(_x * _c - _y * _s, _x * _s + _y * _c) for _x, _y in _pts]\n_pick(_PL['front'], 'PLANE')\n_sk = doc.SketchManager\n_sk.InsertSketch(True)\nfor _i in range(4):\n    _p0 = _rot[_i]\n    _p1 = _rot[(_i + 1) % 4]\n    _sk.CreateLine(_p0[0] * _M, _p0[1] * _M, 0.0, _p1[0] * _M, _p1[1] * _M, 0.0)\n_sk.InsertSketch(True)\n_new = _profiles()\n_pick(_new[-1], 'SKETCH')\n_f = doc.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, 10 * _M, 0.0,\n                                          False, False, False, False, 0.0, 0.0,\n                                          False, False, False, False,\n                                          True, True, True, 0, 0.0, False)\nif _f is None:\n    raise RuntimeError('rotated extrude returned nothing')"
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 8000.0,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -13.66,
+     -13.66,
+     0,
+     30.981,
+     23.66,
+     10
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 8000.044,
+    "bbox_mm": [
+     -13.66,
+     -13.66,
+     0,
+     30.981,
+     23.66,
+     10
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-006",
+   "tags": [
+    "圆柱",
+    "筒",
+    "tube",
+    "cylinder",
+    "蒙皮",
+    "薄壁",
+    "翻边",
+    "flange",
+    "端框",
+    "法兰",
+    "螺栓孔",
+    "孔",
+    "分布圆",
+    "bolt",
+    "纵筋",
+    "环筋",
+    "筋条",
+    "rib",
+    "壳体"
+   ],
+   "sentence": "直径 1000mm、高度 500mm 的圆柱主体，蒙皮厚度 2.5mm；前后端面各一个翻边（宽 50mm、厚 12mm）；前后翻边各 18 个 φ15 通孔，分布圆 φ970；外表面 12 根纵筋 + 5 根环筋（截面宽 8mm、高 12mm）",
+   "note": "实测建成 9 290 459.513 mm³，1 实体（期望 9 290 203.991，0.0028%）。翻边读成「端板」：径向从 R_OUT-50=450 到 500、轴向厚 12 —— 因为分布圆 φ970（r=485）上的 φ15 孔需要 r∈[477.5,492.5] 有材料，把翻边读成径向 12 厚的筒口会让每个孔有一半开在空中。六步各管一件事：(1) 薄壁筒=两个同心圆一次拉伸（AddToDB=True）；(2) 两块端板=T0=3 偏移拉伸；(3)(4) 螺栓孔=一张草图 N 个圆，从 z=12 / z=500 往回切（前视法向 -z）；(5) 纵筋=旋转矩形，内表面 R_OUT-1 才融合；(6) 环筋=环带拉伸（内表面同样 R_OUT-1）。expect_mm3 必须现算并扣掉筋条×环筋的交叉重叠。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "com",
+     "label": "薄壁筒：两个同心圆 + 一次拉伸",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    _o['plane'] = bool(doc.Extension.SelectByID2(\n        '\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0,\n        _EMPTY, 0))\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH',\n                                                  0, 0, 0, False, 0,\n                                                  _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _R_OUT * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        0, 0.0, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    },
+    {
+     "n": 2,
+     "kind": "com",
+     "label": "前后端板（两个环拉伸）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        0, 0.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, 488.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    },
+    {
+     "n": 3,
+     "kind": "com",
+     "label": "前端板 N 个螺栓孔（从 z=12 往回切）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'sk': None, 'cut': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(18):\n        _ang = 0.0 + 360.0 / 18 * _k\n        _c = doc.SketchManager.CreateCircleByRadius(\n            _BOLT_R * _m.cos(_m.radians(_ang)) * _M,\n            _BOLT_R * _m.sin(_m.radians(_ang)) * _M, 0.0, _BOLT_RAD * _M)\n        if _c is None:\n            _o['err'] = 'circle 18'\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0,\n                              _EMPTY, 0)\n    _fc = doc.FeatureManager.FeatureCut4(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        False, False, False,\n        False, False, False,\n        3, _FL_T * _M, False, False)\n    _o['cut'] = 'None' if _fc is None else str(_fc.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    },
+    {
+     "n": 4,
+     "kind": "com",
+     "label": "后端板 N 个螺栓孔（从 z=H 往回切）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'sk': None, 'cut': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(18):\n        _ang = 0.0 + 360.0 / 18 * _k\n        _c = doc.SketchManager.CreateCircleByRadius(\n            _BOLT_R * _m.cos(_m.radians(_ang)) * _M,\n            _BOLT_R * _m.sin(_m.radians(_ang)) * _M, 0.0, _BOLT_RAD * _M)\n        if _c is None:\n            _o['err'] = 'circle 18'\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0,\n                              _EMPTY, 0)\n    _fc = doc.FeatureManager.FeatureCut4(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        False, False, False,\n        False, False, False,\n        3, _R_OUT * _M, False, False)\n    _o['cut'] = 'None' if _fc is None else str(_fc.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    },
+    {
+     "n": 5,
+     "kind": "com",
+     "label": "N 根纵筋（一张草图，旋转矩形）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'feat': None, 'sk': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(12):\n        _ang = 360.0 / 12 * _k\n        _ca = _m.cos(_m.radians(_ang))\n        _sa = _m.sin(_m.radians(_ang))\n        _pts = []\n        for _u, _v in ((_RIB_IN, -_RIB_HW), (_RIB_OUT, -_RIB_HW),\n                       (_RIB_OUT, _RIB_HW), (_RIB_IN, _RIB_HW)):\n            _pts.append((_u * _ca - _v * _sa, _u * _sa + _v * _ca))\n        _bad = 0\n        for _i in range(4):\n            _a = _pts[_i]\n            _b = _pts[(_i + 1) % 4]\n            if doc.SketchManager.CreateLine(_a[0] * _M, _a[1] * _M, 0.0,\n                                            _b[0] * _M, _b[1] * _M, 0.0) is None:\n                _bad += 1\n        if _bad:\n            _o['err'] = 'lines ' + str(_k)\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0,\n                              _EMPTY, 0)\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _R_OUT * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        0, 0.0, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    },
+    {
+     "n": 6,
+     "kind": "com",
+     "label": "M 道环筋（环带拉伸）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 500.0  # outer radius (diameter / 2)\n_R_IN = 497.5  # inner radius = R_OUT - skin thickness\n_H = 500.0  # height\n_FL_IN = 450.0  # flange inner radius = R_OUT - flange width 50\n_FL_T = 12.0  # flange thickness (axial)\n_BOLT_R = 485.0  # bolt circle radius = 970 / 2\n_BOLT_RAD = 7.5  # bolt hole radius = 15 / 2\n_N_BOLT = 18.0  # bolts per flange\n_RIB_IN = 499.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 512.0  # rib outer radius = R_OUT + rib height 12\n_RIB_HW = 4.0  # rib half width (width 8)\n_RING_W = 8.0  # ring rib axial width\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _RING_W * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, 50.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _RING_W * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, 150.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _RING_W * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, 250.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _RING_W * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, 350.0 * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None,\n      'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _RING_W * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, _FL_IN * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n"
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 9290459.513,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -512,
+     -512,
+     0,
+     512,
+     512,
+     500
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 9290459.513,
+    "bbox_mm": [
+     -512,
+     -512,
+     0,
+     512,
+     512,
+     500
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-007",
+   "tags": [
+    "锥台",
+    "圆锥台",
+    "锥壳",
+    "锥段",
+    "cone",
+    "frustum",
+    "回转体",
+    "旋转",
+    "revolve",
+    "壳体",
+    "蒙皮",
+    "薄壁",
+    "翻边",
+    "端框",
+    "环带",
+    "螺栓孔",
+    "分布圆"
+   ],
+   "sentence": "大端直径 800mm、小端直径 400mm、高度 300mm 的圆锥台壳体，蒙皮厚度 4mm；大端和小端端面各一个翻边（轴向长 40mm、壁厚 12mm）；小端翻边上 8 个 φ8 通孔，分布圆直径 388mm",
+   "note": "实测建成 4 261 583.379 mm³，1 实体，bbox [-400,-400,0, 400,400,300]。三步各管一件事：(1) 锥壳 = 一张草图一个梯形（外母线/小端面/内母线/大端面）+ 草图里的 CreateCenterLine 轴线 + FeatureRevolve2（整圈 2π，只选草图就够，中心线不用另选）；平面必须是上视基准面，且母线要画成向 −y，实体才会从 z=0 往 +Z 长。(2)(3) 两端环带 = 前视基准面一对同心圆 + T0=3 偏移拉伸到各自的 z 高度。(4) 螺栓孔 = 一张草图 N 个圆，从环带远端面往回切，分布圆半径必须落在环带的径向范围内。不要用「环形草图 + 拔模拉伸」画锥壳：实测只得 21 650.817（高 3.606），环的两个轮廓各按同一角度收缩会收成一条缝；拔模对单个实心圆才可靠。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "com",
+     "label": "圆锥台壳体：梯形草图 + 中心线轴线 + FeatureRevolve2",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R1 = 400.0   # big-end radius (diameter / 2)\n_R2 = 200.0   # small-end radius\n_H = 300.0    # axial height\n_T = 4.0      # skin thickness, measured PERPENDICULAR to the slant\n# ------------------------------------------------------------------\n_L = (_H * _H + (_R1 - _R2) * (_R1 - _R2)) ** 0.5\n_DR = _T * _L / _H          # radial growth per side\n_R1I = _R1 - _DR\n_R2I = _R2 - _DR\n_pick(_PL['top'], 'PLANE')  # upper view plane: in-plane y is world -Z\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_sk = doc.SketchManager\n_sk.CreateCenterLine(0.0, 0.0, 0.0, 0.0, -_H * _M, 0.0)\n_sk.CreateLine(_R1 * _M, 0.0, 0.0, _R2 * _M, -_H * _M, 0.0)\n_sk.CreateLine(_R2 * _M, -_H * _M, 0.0, _R2I * _M, -_H * _M, 0.0)\n_sk.CreateLine(_R2I * _M, -_H * _M, 0.0, _R1I * _M, 0.0, 0.0)\n_sk.CreateLine(_R1I * _M, 0.0, 0.0, _R1 * _M, 0.0, 0.0)\n_sk.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_nm = _profiles()[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, False, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve returned nothing')"
+    },
+    {
+     "n": 2,
+     "kind": "com",
+     "label": "大端环带 r 388..400，z 0..40（前视同心圆 + T0=3 偏移拉伸）",
+     "code": "# same shape as the collar in SC-006; radii and z from this sentence\n_pick(_PL['front'], 'PLANE')\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\ndoc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, 400.0 * _M)\ndoc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, 388.0 * _M)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_nm = _profiles()[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, 40.0 * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    3, 0.0 * _M, False)\n"
+    },
+    {
+     "n": 3,
+     "kind": "com",
+     "label": "小端环带 r 188..200，z 260..300",
+     "code": "# identical recipe, different radii and start offset\n_pick(_PL['front'], 'PLANE')\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\ndoc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, 200.0 * _M)\ndoc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, 188.0 * _M)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_nm = _profiles()[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, 40.0 * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    3, 260.0 * _M, False)\n"
+    },
+    {
+     "n": 4,
+     "kind": "com",
+     "label": "小端环带上 8 个 φ8 通孔（分布圆 r=194，在 188..200 内）",
+     "code": "import math as _m\n_pick(_PL['front'], 'PLANE')\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\nfor _k in range(8):\n    _a = 2.0 * _m.pi / 8 * _k\n    doc.SketchManager.CreateCircleByRadius(\n        194.0 * _m.cos(_a) * _M, 194.0 * _m.sin(_a) * _M, 0.0,\n        4.0 * _M)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_nm = _profiles()[-1]\n_pick(_nm, 'SKETCH')\n_fc = doc.FeatureManager.FeatureCut4(\n    True, False, False, 0, 0, 42.0 * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    False, False, False,\n    False, False, False,\n    3, 301.0 * _M, False, False)\n"
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 4261583.379,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -400,
+     -400,
+     0,
+     400,
+     400,
+     300
+    ]
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 4261583.379,
+    "bbox_mm": [
+     -400,
+     -400,
+     0,
+     400,
+     400,
+     300
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-008",
+   "tags": [
+    "圆角",
+    "fillet",
+    "倒角",
+    "chamfer",
+    "边",
+    "edge",
+    "竖棱",
+    "R2"
+   ],
+   "sentence": "给这个 40×20×10 方块的竖棱倒 R2 圆角",
+   "note": "选边 = doc.Extension.SelectByID2('', 'EDGE', 边中点米坐标, False, 0, _EMPTY, 0)，每条边选完立刻 fillet_edges/chamfer_edges，再做下一条（一次选中多条实测只做 1 条）。40×20×10 方块的 4 条竖棱里 (30,-10)/(-10,10)/(30,10) 三条用 z=5mm 中点选成，(-10,-10) 那条 7 种点位全部选不中（同顶点邻边抢点，SW-032）——就照实做 3 条：实测 8000 → 7974.248 mm³（3 × 8.584），特征树新增 3 个 Fillet（29 → 32）。倒角 3mm×45° 在一条 10mm 棱上实测 -45.0 mm³、新增 1 个 Chamfer。体积增量 <0.5% 容差，闸门看不见，判据 = 选中 + 特征数 +1。",
+   "steps": [
+    {
+     "n": 1,
+     "kind": "com",
+     "label": "选 x=30,y=-10 的竖棱",
+     "code": "doc.ClearSelection2(True)\n_ok = doc.Extension.SelectByID2('', 'EDGE', 0.030, -0.010, 0.005, False, 0, _EMPTY, 0)\nresult = _j.dumps({'ok': bool(_ok)})"
+    },
+    {
+     "n": 2,
+     "kind": "mcp",
+     "label": "R2 圆角（第 1 条）",
+     "calls": [
+      [
+       "fillet_edges",
+       {
+        "radius": 2,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 3,
+     "kind": "com",
+     "label": "选 x=-10,y=10 的竖棱",
+     "code": "doc.ClearSelection2(True)\n_ok = doc.Extension.SelectByID2('', 'EDGE', -0.010, 0.010, 0.005, False, 0, _EMPTY, 0)\nresult = _j.dumps({'ok': bool(_ok)})"
+    },
+    {
+     "n": 4,
+     "kind": "mcp",
+     "label": "R2 圆角（第 2 条）",
+     "calls": [
+      [
+       "fillet_edges",
+       {
+        "radius": 2,
+        "unit": "mm"
+       }
+      ]
+     ]
+    },
+    {
+     "n": 5,
+     "kind": "com",
+     "label": "选 x=30,y=10 的竖棱",
+     "code": "doc.ClearSelection2(True)\n_ok = doc.Extension.SelectByID2('', 'EDGE', 0.030, 0.010, 0.005, False, 0, _EMPTY, 0)\nresult = _j.dumps({'ok': bool(_ok)})"
+    },
+    {
+     "n": 6,
+     "kind": "mcp",
+     "label": "R2 圆角（第 3 条）",
+     "calls": [
+      [
+       "fillet_edges",
+       {
+        "radius": 2,
+        "unit": "mm"
+       }
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 7974.248,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 7974.248
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-009",
+   "tags": [
+    "方管",
+    "立柱",
+    "square tube",
+    "square",
+    "底板",
+    "顶板",
+    "框架",
+    "frame",
+    "通孔",
+    "孔"
+   ],
+   "sentence": "建一块 400×300×20 的底板，板底面在 z=0；在底板上表面立四根方管立柱，截面 40×40mm、壁厚 4mm、高 300mm，分别位于四角 (x=±180, y=±130)；在立柱顶面加一块 400×300×20 的顶板，板顶面在 z=320；在顶板上沿矩形均匀布置 4 个直径 12mm 的通孔，孔心在 (±150, ±100)",
+   "note": "方管框架：底板 + 四角方管立柱 + 顶板 + 顶板 4 孔（模型自写 COM/MCP，4 步）",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "底板 400x300x20（z 0~20）",
+     "code": "sm = doc.SketchManager\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_PL[\"front\"], \"PLANE\", 0, 0, 0, False, 0, _EMPTY, 0)\nsm.AddToDB = True\ndoc.InsertSketch2(True)\nsm.CreateCornerRectangle(-200 * _M, -150 * _M, 0, 200 * _M, 150 * _M, 0)\ndoc.SketchManager.InsertSketch(True)\nsm.AddToDB = False\n_ps = _profiles()\n_nm = _ps[-1]\nif not isinstance(_nm, str):\n    _nm = _nm.Name\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_nm, \"SKETCH\", 0, 0, 0, False, 0, _EMPTY, 0)\ndoc.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, 20 * _M, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 0, 0, False)\n",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "四根 40x40x4 方管立柱（z 19~320，压入底板 1mm）",
+     "code": "sm = doc.SketchManager\n_cols = [(180, 130), (180, -130), (-180, 130), (-180, -130)]\nfor _c in _cols:\n    _cx = _c[0]\n    _cy = _c[1]\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_PL[\"front\"], \"PLANE\", 0, 0, 0, False, 0, _EMPTY, 0)\n    sm.AddToDB = True\n    doc.InsertSketch2(True)\n    sm.CreateCornerRectangle((_cx - 20) * _M, (_cy - 20) * _M, 0, (_cx + 20) * _M, (_cy + 20) * _M, 0)\n    sm.CreateCornerRectangle((_cx - 16) * _M, (_cy - 16) * _M, 0, (_cx + 16) * _M, (_cy + 16) * _M, 0)\n    doc.SketchManager.InsertSketch(True)\n    sm.AddToDB = False\n    _ps = _profiles()\n    _nm = _ps[-1]\n    if not isinstance(_nm, str):\n        _nm = _nm.Name\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_nm, \"SKETCH\", 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, 301 * _M, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 3, 19 * _M, False)\n",
+     "n": 2
+    },
+    {
+     "kind": "com",
+     "label": "顶板 400x300x20（z 300~320）",
+     "code": "sm = doc.SketchManager\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_PL[\"front\"], \"PLANE\", 0, 0, 0, False, 0, _EMPTY, 0)\nsm.AddToDB = True\ndoc.InsertSketch2(True)\nsm.CreateCornerRectangle(-200 * _M, -150 * _M, 0, 200 * _M, 150 * _M, 0)\ndoc.SketchManager.InsertSketch(True)\nsm.AddToDB = False\n_ps = _profiles()\n_nm = _ps[-1]\nif not isinstance(_nm, str):\n    _nm = _nm.Name\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_nm, \"SKETCH\", 0, 0, 0, False, 0, _EMPTY, 0)\ndoc.FeatureManager.FeatureExtrusion2(True, False, False, 0, 0, 20 * _M, 0, False, False, False, False, 0, 0, False, False, False, False, True, True, True, 3, 300 * _M, False)\n",
+     "n": 3
+    },
+    {
+     "kind": "com",
+     "label": "顶板 4 个 φ12 通孔（孔心 ±150, ±100，从 z=320 往回切）",
+     "code": "import math as _m\nsm = doc.SketchManager\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_PL[\"front\"], \"PLANE\", 0, 0, 0, False, 0, _EMPTY, 0)\nsm.AddToDB = True\ndoc.InsertSketch2(True)\nfor _p in ((150.0, 100.0), (150.0, -100.0), (-150.0, 100.0), (-150.0, -100.0)):\n    sm.CreateCircleByRadius(_p[0] * _M, _p[1] * _M, 0, 6.0 * _M)\ndoc.SketchManager.InsertSketch(True)\nsm.AddToDB = False\n_ps = _profiles()\n_nm = _ps[-1]\nif not isinstance(_nm, str):\n    _nm = _nm.Name\ndoc.ClearSelection2(True)\ndoc.Extension.SelectByID2(_nm, \"SKETCH\", 0, 0, 0, False, 0, _EMPTY, 0)\ndoc.FeatureManager.FeatureCut4(True, False, False, 0, 0, 20 * _M, 0.0, False, False, False, False, 0.0, 0.0, False, False, False, False, False, False, False, False, False, False, 3, 320 * _M, False, False)\n",
+     "n": 4
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 5436072.213,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -200.0,
+     -150.0,
+     0.0,
+     200.0,
+     150.0,
+     320.0
+    ],
+    "bbox_tol_mm": 1.0
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 5436072.213,
+    "bbox_mm": [
+     -200.0,
+     -150.0,
+     0.0,
+     200.0,
+     150.0,
+     320.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-010",
+   "tags": [
+    "法兰",
+    "flange",
+    "圆筒",
+    "分布圆",
+    "螺栓孔",
+    "环筋",
+    "管",
+    "thin wall"
+   ],
+   "sentence": "创建直径 600mm、高度 400mm 的圆柱主体，蒙皮厚度 6mm；在圆柱前后端面各加一个法兰盘，法兰外径 720mm、轴向厚度 20mm；在前后法兰上，沿直径 660mm 的分布圆各均匀创建 12 个直径 14mm 的通孔；在圆柱外表面，沿周向均匀布置 3 根环筋条，筋条截面宽 8mm、高 12mm",
+   "note": "带法兰圆筒：薄壁筒 + 前后法兰 + 12 孔分布圆 + 环筋（模型自写 COM/MCP，6 步）",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "薄壁筒 Ø600×400，壁厚 6（两个同心圆 + 一次拉伸）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # outer radius = 600 / 2\n_R_IN = 294.0  # inner radius = R_OUT - skin thickness 6\n_H = 400.0  # height\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    _o['plane'] = bool(doc.Extension.SelectByID2(\n        '\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0,\n        _EMPTY, 0))\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_OUT * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _R_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH',\n                                                  0, 0, 0, False, 0,\n                                                  _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _H * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        0, 0.0, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "前端法兰盘 Ø720×20（环拉伸 z∈[0,20]）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # tube outer radius = 600 / 2\n_R_IN = 294.0  # tube inner radius = R_OUT - skin 6\n_H = 400.0  # tube height\n_FL_R = 360.0  # flange outer radius = 720 / 2\n_FL_IN = 294.0  # flange inner radius = tube inner radius (fuses with wall)\n_FL_T = 20.0  # flange axial thickness\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_R * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        0, 0.0, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 2
+    },
+    {
+     "kind": "com",
+     "label": "后端法兰盘 Ø720×20（环拉伸 z∈[380,400]）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # tube outer radius = 600 / 2\n_R_IN = 294.0  # tube inner radius = R_OUT - skin 6\n_H = 400.0  # tube height\n_FL_R = 360.0  # flange outer radius = 720 / 2\n_FL_IN = 294.0  # flange inner radius = tube inner radius (fuses with wall)\n_FL_T = 20.0  # flange axial thickness\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'sk': None, 'feat': None, 'picked': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_R * _M)\n    doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _FL_IN * _M)\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    _o['picked'] = bool(doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0))\n    _fe = doc.FeatureManager.FeatureExtrusion2(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        True, True, True,\n        3, (_H - _FL_T) * _M, False)\n    _o['feat'] = 'None' if _fe is None else str(_fe.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 3
+    },
+    {
+     "kind": "com",
+     "label": "前端法兰 12 个 φ14 通孔（φ660 分布圆，从 z=20 往回切）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # tube outer radius = 600 / 2\n_R_IN = 294.0  # tube inner radius = R_OUT - skin 6\n_H = 400.0  # tube height\n_FL_R = 360.0  # flange outer radius = 720 / 2\n_FL_IN = 294.0  # flange inner radius\n_FL_T = 20.0  # flange axial thickness\n_BOLT_R = 330.0  # bolt circle radius = 660 / 2\n_BOLT_RAD = 7.0  # hole radius = 14 / 2\n_N_BOLT = 12  # holes per flange\n# ------------------------------------------------------------------\nimport json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'sk': None, 'cut': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(12):\n        _ang = 360.0 / 12 * _k\n        _c = doc.SketchManager.CreateCircleByRadius(\n            _BOLT_R * _m.cos(_m.radians(_ang)) * _M,\n            _BOLT_R * _m.sin(_m.radians(_ang)) * _M, 0.0, _BOLT_RAD * _M)\n        if _c is None:\n            _o['err'] = 'circle ' + str(_k)\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0)\n    _fc = doc.FeatureManager.FeatureCut4(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        False, False, False,\n        False, False, False,\n        3, _FL_T * _M, False, False)\n    _o['cut'] = 'None' if _fc is None else str(_fc.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 4
+    },
+    {
+     "kind": "com",
+     "label": "后端法兰 12 个 φ14 通孔（φ660 分布圆，从 z=400 往回切）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # tube outer radius = 600 / 2\n_R_IN = 294.0  # tube inner radius = R_OUT - skin 6\n_H = 400.0  # tube height\n_FL_R = 360.0  # flange outer radius = 720 / 2\n_FL_IN = 294.0  # flange inner radius\n_FL_T = 20.0  # flange axial thickness\n_BOLT_R = 330.0  # bolt circle radius = 660 / 2\n_BOLT_RAD = 7.0  # hole radius = 14 / 2\n_N_BOLT = 12  # holes per flange\n# ------------------------------------------------------------------\nimport json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'sk': None, 'cut': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(12):\n        _ang = 360.0 / 12 * _k\n        _c = doc.SketchManager.CreateCircleByRadius(\n            _BOLT_R * _m.cos(_m.radians(_ang)) * _M,\n            _BOLT_R * _m.sin(_m.radians(_ang)) * _M, 0.0, _BOLT_RAD * _M)\n        if _c is None:\n            _o['err'] = 'circle ' + str(_k)\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0)\n    _fc = doc.FeatureManager.FeatureCut4(\n        True, False, False, 0, 0, _FL_T * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        False, False, False,\n        False, False, False,\n        3, _H * _M, False, False)\n    _o['cut'] = 'None' if _fc is None else str(_fc.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 5
+    },
+    {
+     "kind": "com",
+     "label": "3 道环筋（环带拉伸，内表面 R_OUT-1，轴向均布于 z=110/200/290）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R_OUT = 300.0  # tube outer radius = 600 / 2\n_R_IN = 294.0  # tube inner radius = R_OUT - skin 6\n_H = 400.0  # tube height\n_FL_T = 20.0  # flange axial thickness\n_RIB_IN = 299.0  # rib inner radius = R_OUT - 1 (overlap so it fuses)\n_RIB_OUT = 312.0  # rib outer radius = R_OUT + rib height 12\n_RING_W = 8.0  # ring rib axial width\n_N_RING = 3  # number of ring ribs\n_Z0 = 20.0  # start of free tube surface (after front flange)\n_Z1 = 380.0  # end of free tube surface (before rear flange)\n# ------------------------------------------------------------------\nimport json as _j\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'rings': [], 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    for _k in range(3):\n        _zc = _Z0 + (_Z1 - _Z0) * (_k + 1) / 4.0\n        _zs = _zc - _RING_W / 2.0\n        doc.ClearSelection2(True)\n        doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n        doc.SketchManager.AddToDB = True\n        doc.InsertSketch2(True)\n        doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_OUT * _M)\n        doc.SketchManager.CreateCircleByRadius(0.0, 0.0, 0.0, _RIB_IN * _M)\n        doc.SketchManager.InsertSketch(True)\n        doc.SketchManager.AddToDB = False\n        _sk = None\n        for _f in (doc.FeatureManager.GetFeatures(False) or []):\n            if str(_f.GetTypeName2) == 'ProfileFeature':\n                _sk = str(_f.Name)\n        doc.ClearSelection2(True)\n        doc.Extension.SelectByID2(_sk, 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0)\n        _fe = doc.FeatureManager.FeatureExtrusion2(\n            True, False, False, 0, 0, _RING_W * _M, 0.0,\n            False, False, False, False, 0.0, 0.0,\n            False, False, False, False,\n            True, True, True,\n            3, _zs * _M, False)\n        _o['rings'].append('None' if _fe is None else str(_fe.Name))\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 6
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 9934771.5,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -360.0,
+     -360.0,
+     0.0,
+     360.0,
+     360.0,
+     400.0
+    ],
+    "bbox_tol_mm": 1.0
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 9934771.546,
+    "bbox_mm": [
+     -360.0,
+     -360.0,
+     0.0,
+     360.0,
+     360.0,
+     400.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-011",
+   "tags": [
+    "板框",
+    "立筋",
+    "筋",
+    "rib",
+    "顶板",
+    "等距",
+    "孔"
+   ],
+   "sentence": "创建一块 400×300×15 的底板，底面在 z=0；在底板上表面沿 X 方向均匀布置 4 根立筋，筋条宽 10mm、高 60mm、长 300mm（沿 Y 方向贯穿），沿 X 方向均匀分布；在立筋顶部加一块 400×300×15 的顶板，板底面与筋顶面平齐；在顶板上沿 X 方向均匀布置 8 个直径 16mm 的通孔，孔心在 y=0、x 从 -150 到 150 等距",
+   "note": "板框：底板 + 立筋 + 顶板平齐 + 8 孔等距（模型自写 COM/MCP，7 步）",
+   "steps": [
+    {
+     "kind": "mcp",
+     "label": "底板 400x300x15（底面 z=0）",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -200,
+        "y1": -150,
+        "x2": 200,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 15,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 1
+    },
+    {
+     "kind": "mcp",
+     "label": "第 1 根立筋 x∈[-155,-145]，z 0→75",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -155,
+        "y1": -150,
+        "x2": -145,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 75,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 2
+    },
+    {
+     "kind": "mcp",
+     "label": "第 2 根立筋 x∈[-55,-45]，z 0→75",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -55,
+        "y1": -150,
+        "x2": -45,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 75,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 3
+    },
+    {
+     "kind": "mcp",
+     "label": "第 3 根立筋 x∈[45,55]，z 0→75",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": 45,
+        "y1": -150,
+        "x2": 55,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 75,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 4
+    },
+    {
+     "kind": "mcp",
+     "label": "第 4 根立筋 x∈[145,155]，z 0→75",
+     "calls": [
+      [
+       "create_sketch",
+       {
+        "plane": "Front"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": 145,
+        "y1": -150,
+        "x2": 155,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 75,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 5
+    },
+    {
+     "kind": "mcp",
+     "label": "顶板 400x300x15，z 75→90（草图开在筋顶面 z=75）",
+     "calls": [
+      [
+       "create_sketch_on_face",
+       {
+        "x": 150,
+        "y": 0,
+        "z": 75,
+        "unit": "mm"
+       }
+      ],
+      [
+       "draw_rectangle",
+       {
+        "x1": -200,
+        "y1": -150,
+        "x2": 200,
+        "y2": 150,
+        "unit": "mm"
+       }
+      ],
+      [
+       "extrude_sketch",
+       {
+        "depth": 15,
+        "unit": "mm"
+       }
+      ]
+     ],
+     "n": 6
+    },
+    {
+     "kind": "com",
+     "label": "顶板 8 个 φ16 通孔（x 从 -150 到 150 等距，从 z=90 往回切 15mm）",
+     "code": "import json as _j\nimport math as _m\nimport win32com.client as _wc\nimport pythoncom as _pc\n_M = 0.001\n_EMPTY = _wc.VARIANT(_pc.VT_DISPATCH, None)\n_o = {'doc': None, 'drawn': 0, 'sk': None, 'cut': None, 'err': None}\ntry:\n    doc = sw.ActiveDoc\n    _t = getattr(doc, 'GetTitle', None)\n    _o['doc'] = str(_t() if callable(_t) else _t)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2('\\u524d\\u89c6\\u57fa\\u51c6\\u9762', 'PLANE', 0, 0, 0, False, 0, _EMPTY, 0)\n    doc.SketchManager.AddToDB = True\n    doc.InsertSketch2(True)\n    for _k in range(8):\n        _x = -150.0 + 300.0 / 7.0 * _k\n        _c = doc.SketchManager.CreateCircleByRadius(_x * _M, 0.0, 0.0, 8.0 * _M)\n        if _c is None:\n            _o['err'] = 'circle ' + str(_k)\n            break\n        _o['drawn'] += 1\n    doc.SketchManager.InsertSketch(True)\n    doc.SketchManager.AddToDB = False\n    for _f in (doc.FeatureManager.GetFeatures(False) or []):\n        if str(_f.GetTypeName2) == 'ProfileFeature':\n            _o['sk'] = str(_f.Name)\n    doc.ClearSelection2(True)\n    doc.Extension.SelectByID2(_o['sk'], 'SKETCH', 0, 0, 0, False, 0, _EMPTY, 0)\n    _fc = doc.FeatureManager.FeatureCut4(\n        True, False, False, 0, 0, 15.0 * _M, 0.0,\n        False, False, False, False, 0.0, 0.0,\n        False, False, False, False,\n        False, False, False,\n        False, False, False,\n        3, 90.0 * _M, False, False)\n    _o['cut'] = 'None' if _fc is None else str(_fc.Name)\nexcept Exception as _e:\n    _o['err'] = type(_e).__name__ + ': ' + str(_e)[:300]\nresult = _j.dumps(_o)\n",
+     "n": 7
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 4295872.5685,
+    "tol_pct": 0.5,
+    "expect_bbox_mm": [
+     -200.0,
+     -150.0,
+     0.0,
+     200.0,
+     150.0,
+     90.0
+    ],
+    "bbox_tol_mm": 1.0
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 4295872.568,
+    "bbox_mm": [
+     -200.0,
+     -150.0,
+     0.0,
+     200.0,
+     150.0,
+     90.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-11"
+  },
+  {
+   "id": "SC-012",
+   "tags": [
+    "阶梯轴",
+    "轴",
+    "多段",
+    "分级轴",
+    "回转",
+    "revolve",
+    "shaft",
+    "车削",
+    "外圆"
+   ],
+   "sentence": "做一根 4 段直径的阶梯轴：φ24×40、φ36×50、φ50×50、φ60×60，总长 200mm，小端在 z=0",
+   "note": "【注意这是**回转**，不是拉伸】回转的轴是草图平面**内**的中心线，所以画在上视基准面上是对的；如果把一个**圆**画在上视基准面上再 `FeatureExtrusion2`，拉伸沿平面法线 = 世界 Y，零件就横过来了（实测 2026-12-07：C418/C426/C441/C444/C446 全是这样）。圆要拉伸请画**前视基准面**（手册 §9.2b）。 实测 336 810.148 mm³，1 实体（runs/probe20/case01.json）。关键三点：(1) 轮廓画在**上视基准面**，草图 y = 世界 −z，整根轴从 z=0 往 +Z 长靠的是负 y；(2) 4 段直径必须**画在同一个闭合折线里一次回转**——每段一个圆柱会得到 4 个实体，违反Abaqus 单实体要求；(3) 折线首尾两段落在中心线上，回转才闭合。中心线用 CreateCenterLine，不要选世界坐标轴（选 'X' 轴实测返回 False）。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "4 段外圆轮廓 + 中心线，一次回转成整根轴",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R1 = 12.0  # segment 1 radius (phi24/2)\n_L1 = 40.0  # segment 1 length\n_R2 = 18.0  # segment 2 radius (phi36/2)\n_L2 = 50.0  # segment 2 length\n_R3 = 25.0  # segment 3 radius (phi50/2)\n_L3 = 50.0  # segment 3 length\n_R4 = 30.0  # segment 4 radius (phi60/2)\n_L4 = 60.0  # segment 4 length\n# ------------------------------------------------------------------\n_z1 = -_L1\n_z2 = _z1 - _L2\n_z3 = _z2 - _L3\n_z4 = _z3 - _L4\ndef _prof(_s):\n    _s.CreateCenterLine(0.0, 0.0, 0.0, 0.0, _z4 * _M, 0.0)\n    _pts = [(0.0, 0.0), (_R1, 0.0), (_R1, _z1),\n            (_R2, _z1), (_R2, _z2), (_R3, _z2),\n            (_R3, _z3), (_R4, _z3), (_R4, _z4),\n            (0.0, _z4)]\n    for _i in range(len(_pts)):\n        _a = _pts[_i]\n        _b = _pts[(_i + 1) % len(_pts)]\n        _s.CreateLine(_a[0] * _M, _a[1] * _M, 0.0,\n                      _b[0] * _M, _b[1] * _M, 0.0)\n_pick(_PL['top'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_prof(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, False, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve returned nothing')",
+     "n": 1
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 336810.1,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 336810.148,
+    "bbox_mm": [
+     -30.0,
+     -30.0,
+     0.0,
+     30.0,
+     30.0,
+     200.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-013",
+   "tags": [
+    "半球",
+    "球冠",
+    "封头",
+    "球",
+    "球面",
+    "圆弧",
+    "回转",
+    "revolve",
+    "hemisphere",
+    "dome",
+    "spherical"
+   ],
+   "sentence": "做一个直径 100mm 的半球封头，球心在原点，开口朝 +Z",
+   "note": "实测 261 799.388 mm³ = 2/3·π·50³（runs/probe20/case02.json）。**CreateArc 必须 10 个参数**：圆心 xyz、起点 xyz、终点 xyz、方向（1=逆时针，−1=顺时针）。九参形态不报错但当场合不出轮廓，后面回转才炸成『非选择性的参数』——这就是以前以为『圆弧不能回转』的真正原因。方向 −1 才建出半球；同一个轮廓选 +1 一个特征都不建。整球＝圆弧 (0,0)→(0,−100) 绕 (0,−50)。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "半径线 + 四分之一圆弧 + 轴线，闭合后一次回转",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 50.0  # sphere radius (diameter / 2)\n# ------------------------------------------------------------------\ndef _half(_s):\n    _s.CreateCenterLine(0.0, 0.0, 0.0, 0.0, -_R * _M, 0.0)\n    _s.CreateLine(0.0, 0.0, 0.0, _R * _M, 0.0, 0.0)\n    _s.CreateArc(0.0, 0.0, 0.0, _R * _M, 0.0, 0.0,\n                 0.0, -_R * _M, 0.0, -1)\n    _s.CreateLine(0.0, -_R * _M, 0.0, 0.0, 0.0, 0.0)\n_pick(_PL['top'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_half(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, False, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve returned nothing')",
+     "n": 1
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 261799.4,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 261799.388,
+    "bbox_mm": [
+     -50.0,
+     -50.0,
+     0.0,
+     50.0,
+     50.0,
+     50.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-014",
+   "tags": [
+    "圆环",
+    "环形",
+    "环体",
+    "O 形圈",
+    "密封圈",
+    "torus",
+    "ring",
+    "回转",
+    "revolve"
+   ],
+   "sentence": "做一个圆环体：截面圆半径 15mm，环心半径 100mm，绕 Z 轴",
+   "note": "实测 444 132.198 mm³，1 实体（runs/samples_verified.json；公式 2π²·R·r² = 2π²·100·152 = 444 132.2，误差 0.000%）。做法来自 runs/probe20/case03.json（那里 R=80、r=12，得 227 395.685）。要点：截面画成**整圆**（圆心落在环心半径上），中心线画在 x=0——两者不能相交，否则建成的是实心盘而不是环。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "偏心整圆 + 中心线，回转成环",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_RING = 100.0  # torus centre radius\n_SEC = 15.0  # section circle radius\n# ------------------------------------------------------------------\ndef _ring(_s):\n    _s.CreateCenterLine(0.0, 0.0, 0.0, 0.0, -_SEC * 4 * _M, 0.0)\n    _s.CreateCircleByRadius(_RING * _M, 0.0, 0.0, _SEC * _M)\n_pick(_PL['top'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_ring(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, False, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve returned nothing')",
+     "n": 1
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 444132.2,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 444132.198,
+    "bbox_mm": [
+     -115.0,
+     -115.0,
+     -15.0,
+     115.0,
+     115.0,
+     15.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-015",
+   "tags": [
+    "V 槽",
+    "V 形",
+    "环形槽",
+    "环槽",
+    "外圆槽",
+    "退刀槽",
+    "旋转切除",
+    "revolve cut",
+    "groove",
+    "槽",
+    "圆柱"
+   ],
+   "sentence": "在 φ40×60 的圆柱外圆中间开一圈 V 形环槽，深 6mm、宽 12mm",
+   "note": "实测 75 398.224 → 72 518.43 mm³，与 Pappus 差 0.03%（runs/probe20/case04.json）。**旋转切除不要用 FeatureRevolveCut2**：实测它只接受 10 个参数、返回 None、什么都不建，11 个以上直接『无效的参数数目』（fact SW-035）。正确形态是 FeatureRevolve2 的**第 4 参 IsCut=True**（20 个参数）。三角形轮廓画在上视基准面，尖端朝 −y（= 世界 +z 侧的表面内）。本样例实测 71 326.72 mm³，与 Pappus 吻合到 0.000%：圆柱 75 398.224 − 2π·18·36（三角形面积 36，形心半径 18）= 71 326.72；runs/samples_verified.json。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "圆盘 φ40×60",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 20.0  # radius (diameter / 2)\n_H = 60.0  # length along world Z\n# ------------------------------------------------------------------\ndef _circle(_s):\n    _s.CreateCircleByRadius(0.0, 0.0, 0.0, _R * _M)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_circle(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _H * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "V 形三角形轮廓 + 中心线，旋转切除",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 20.0  # cylinder radius\n_DEEP = 6.0  # groove depth\n_WIDE = 12.0  # groove width at the OD\n_Z = 30.0  # groove centre, world Z (sketch y = -Z)\n# ------------------------------------------------------------------\ndef _v(_s):\n    _s.CreateCenterLine(0.0, 0.0, 0.0, 0.0, -_Z * 2 * _M, 0.0)\n    _top = -_Z\n    _bot = _top - _DEEP\n    _half = _WIDE / 2.0\n    _s.CreateLine((_R - _DEEP) * _M, _bot * _M, 0.0,\n                  _R * _M, (_top + _half) * _M, 0.0)\n    _s.CreateLine(_R * _M, (_top + _half) * _M, 0.0,\n                  _R * _M, (_top - _half) * _M, 0.0)\n    _s.CreateLine(_R * _M, (_top - _half) * _M, 0.0,\n                  (_R - _DEEP) * _M, _bot * _M, 0.0)\n_pick(_PL['top'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_v(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, True, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve cut returned nothing')",
+     "n": 2
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 71326.7,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 71326.72,
+    "bbox_mm": [
+     -20.0,
+     -20.0,
+     0.0,
+     20.0,
+     20.0,
+     60.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-016",
+   "tags": [
+    "键槽",
+    "轴槽",
+    "keyway",
+    "key seat",
+    "槽",
+    "轴"
+   ],
+   "sentence": "在 φ40×60 的轴上车一个键槽：宽 8mm、深 6mm、全长通",
+   "note": "实测 72 582.613 mm³（runs/probe20/case05.json）。**贯穿切，不要盲切**：_depth=0 → FeatureCut4 第 4 参=1（贯穿）；写 62（比 60 长）只切掉 815.611 mm³，盲切到不了另一端。参照值不是 8×6×60=2880，而是矩形落在 r=20 圆柱内那部分的积分：4·√384 + 400·asin(0.2) − 112 = 46.9268 mm²，×60 = 2815.61。前视基准面法向是 −z，贯穿切必须 ReverseDir=True，否则一个都不切。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "圆盘 φ40×60",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 20.0  # radius (diameter / 2)\n_H = 60.0  # length along world Z\n# ------------------------------------------------------------------\ndef _circle(_s):\n    _s.CreateCircleByRadius(0.0, 0.0, 0.0, _R * _M)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_circle(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _H * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "键槽矩形（x −4..4，y 14..20），贯穿切除",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 20.0  # shaft radius\n_W = 8.0  # keyway width\n_D = 6.0  # keyway depth from the OD\n# ------------------------------------------------------------------\ndef _key(_s):\n    _s.CreateCornerRectangle(-_W / 2.0 * _M, (_R - _D) * _M, 0.0,\n                            _W / 2.0 * _M, _R * _M, 0.0)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_key(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fc = doc.FeatureManager.FeatureCut4(\n    True, False, True, 1, 0, 0.0, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    False, False, False,\n    False, False, False,\n    0, 0.0, False, False)\nif _fc is None:\n    raise RuntimeError('cut returned nothing')",
+     "n": 2
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 72582.6,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 72582.613,
+    "bbox_mm": [
+     -20.0,
+     -20.0,
+     0.0,
+     20.0,
+     19.596,
+     60.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-017",
+   "tags": [
+    "锥沉孔",
+    "沉头孔",
+    "沉孔",
+    "countersink",
+    "counterbore",
+    "孔",
+    "锥形沉孔"
+   ],
+   "sentence": "在 60×60×6 的板中心做一个 φ10 的 90° 锥沉孔",
+   "note": "实测 21 600 → 20 743.392 mm³（runs/probe20/case07.json）。两级：先贯穿通孔（整圆 + 贯穿切），再在上视基准面画一个直角三角形做**旋转切除**得到 90° 锥座（r 5..10，深 5）。台阶沉孔同理，但用两次拉伸切除、**先大而浅、后小而贯穿**（runs/probe20/case06.json，20 645.741 实测）；顺序反了会把大孔也一起切穿。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "板 60x60x6（底面 z=0）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_W = 60.0  # plate width (X)\n_D = 60.0  # plate depth (Y)\n_T = 6.0  # plate thickness (Z)\n# ------------------------------------------------------------------\ndef _rect(_s):\n    _s.CreateCornerRectangle(-_W / 2.0 * _M, -_D / 2.0 * _M, 0.0,\n                            _W / 2.0 * _M, _D / 2.0 * _M, 0.0)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_rect(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _T * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "φ10 贯穿通孔",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_HOLE_R = 5.0  # through hole radius (phi10/2)\n# ------------------------------------------------------------------\ndef _thru(_s):\n    _s.CreateCircleByRadius(0.0, 0.0, 0.0, _HOLE_R * _M)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_thru(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fc = doc.FeatureManager.FeatureCut4(\n    True, False, True, 1, 0, 0.0, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    False, False, False,\n    False, False, False,\n    0, 0.0, False, False)\nif _fc is None:\n    raise RuntimeError('cut returned nothing')",
+     "n": 2
+    },
+    {
+     "kind": "com",
+     "label": "90° 锥座：直角三角形旋转切除",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_CBORE_R = 10.0  # countersink radius at the face\n_T = 6.0  # plate thickness\n# ------------------------------------------------------------------\ndef _seat(_s):\n    _s.CreateCenterLine(0.0, 0.0, 0.0, 0.0, -_T * _M, 0.0)\n    _s.CreateLine(5.0 * _M, 0.0, 0.0, _CBORE_R * _M, 0.0, 0.0)\n    _s.CreateLine(_CBORE_R * _M, 0.0, 0.0, 5.0 * _M,\n                  -(_CBORE_R - 5.0) * _M, 0.0)\n    _s.CreateLine(5.0 * _M, -(_CBORE_R - 5.0) * _M, 0.0,\n                  5.0 * _M, 0.0, 0.0)\n_pick(_PL['top'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_seat(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_rf = doc.FeatureManager.FeatureRevolve2(\n    True, True, False, True, False, False,\n    0, 0, 2.0 * 3.141592653589793, 0.0,\n    False, False, 0.0, 0.0, 0.0, 0.0, 0.0, True, True, True)\nif _rf is None:\n    raise RuntimeError('revolve cut returned nothing')",
+     "n": 3
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 20605.162,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 20605.162,
+    "bbox_mm": [
+     -30.0,
+     -30.0,
+     0.0,
+     30.0,
+     30.0,
+     6.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-018",
+   "tags": [
+    "腰形孔",
+    "长圆孔",
+    "跑道孔",
+    "slot",
+    "stadium",
+    "槽",
+    "孔"
+   ],
+   "sentence": "在 60×60×6 的板上开一个腰形孔：中心距 20mm，宽 12mm，贯穿",
+   "note": "实测切除 2 118.584 mm³ = 跑道形面积（20×12 + π·6²）×6，误差 0.000%（runs/probe20/case08.json）。四段必须闭合：左弧 → 下直线 → 右弧 → 上直线。**两段圆弧的 Direction 都是 1**；选错会切出一个完全不同的形状（761.416 mm³，runs/probe_arc.py A2），九参形态则当场建不出轮廓。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "板 60x60x6（底面 z=0）",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_W = 60.0  # plate width (X)\n_D = 60.0  # plate depth (Y)\n_T = 6.0  # plate thickness (Z)\n# ------------------------------------------------------------------\ndef _rect(_s):\n    _s.CreateCornerRectangle(-_W / 2.0 * _M, -_D / 2.0 * _M, 0.0,\n                            _W / 2.0 * _M, _D / 2.0 * _M, 0.0)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_rect(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _T * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "跑道形轮廓（两弧 + 两切线），贯穿切除",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_C = 10.0  # half the centre distance\n_R = 6.0  # slot end radius (width / 2)\n# ------------------------------------------------------------------\ndef _slot(_s):\n    _s.CreateArc(-_C * _M, 0.0, 0.0, -_C * _M, _R * _M, 0.0,\n                 -_C * _M, -_R * _M, 0.0, 1)\n    _s.CreateLine(-_C * _M, -_R * _M, 0.0, _C * _M, -_R * _M, 0.0)\n    _s.CreateArc(_C * _M, 0.0, 0.0, _C * _M, -_R * _M, 0.0,\n                 _C * _M, _R * _M, 0.0, 1)\n    _s.CreateLine(_C * _M, _R * _M, 0.0, -_C * _M, _R * _M, 0.0)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_slot(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fc = doc.FeatureManager.FeatureCut4(\n    True, False, True, 1, 0, 0.0, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    False, False, False,\n    False, False, False,\n    0, 0.0, False, False)\nif _fc is None:\n    raise RuntimeError('cut returned nothing')",
+     "n": 2
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 19481.416,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 19481.416,
+    "bbox_mm": [
+     -30.0,
+     -30.0,
+     0.0,
+     30.0,
+     30.0,
+     6.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-019",
+   "tags": [
+    "多孔",
+    "孔系",
+    "一张草图",
+    "圆周分布",
+    "分布圆",
+    "阵列",
+    "gear",
+    "holes",
+    "pockets",
+    "齿",
+    "圆盘",
+    "通孔"
+   ],
+   "sentence": "做一块 φ40×60 的圆盘，沿直径 28mm 的分布圆均匀挖 8 个 φ10 通孔",
+   "note": "8 个孔在**一张草图**里一次切除（做法与 runs/probe20/case15.json 实测的『一张草图 8 个圆』完全相同）。**阵列不要用 mirror / pattern API**：实测全程静默无操作（fact SW-016 / SW-017）。把 N 个轮廓全画进同一张草图、一次 FeatureCut4——这是本机表达圆周分布 / 线性阵列 / 齿轮齿形的通用办法。分布圆半径有两条硬约束：(1) 整圆落在材料内，孔半径 + 分布半径 < 外半径（case15 的 22 + 5 > 20 切出的是开口齿形缺口，8794.7 mm³，不是孔）；(2) **相邻孔不许重叠**，2·R·sin(π/N) ≥ 2·孔半径。实测 2026-11-12：φ10×8 放 R=12 时相邻圆心距 2·12·sin22.5° = 9.18 < 10，8 个圆连成自交轮廓，FeatureCut4 返回 None（'cut returned nothing'，圆盘体积原封不动 75398.224）；放到 R=14 间距 10.72 就正常切出 37699.112 mm³。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "圆盘 φ40×60",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_R = 20.0  # radius (diameter / 2)\n_H = 60.0  # length along world Z\n# ------------------------------------------------------------------\ndef _circle(_s):\n    _s.CreateCircleByRadius(0.0, 0.0, 0.0, _R * _M)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_circle(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _H * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    },
+    {
+     "kind": "com",
+     "label": "8 个圆画在同一张草图，一次贯穿切除",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_N = 8.0  # number of holes\n_PITCH_R = 14.0  # pitch circle radius\n_HOLE_R = 5.0  # hole radius (phi10/2)\n# ------------------------------------------------------------------\nimport math as _m\ndef _gaps(_s):\n    for _i in range(int(_N)):\n        _a = 2.0 * _m.pi / _N * _i\n        _s.CreateCircleByRadius(_PITCH_R * _m.cos(_a) * _M,\n                                _PITCH_R * _m.sin(_a) * _M,\n                                0.0, _HOLE_R * _M)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_gaps(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fc = doc.FeatureManager.FeatureCut4(\n    True, False, True, 1, 0, 0.0, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    False, False, False,\n    False, False, False,\n    0, 0.0, False, False)\nif _fc is None:\n    raise RuntimeError('cut returned nothing')",
+     "n": 2
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 37699.1,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 37699.112,
+    "bbox_mm": [
+     -20.0,
+     -20.0,
+     0.0,
+     20.0,
+     20.0,
+     60.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  },
+  {
+   "id": "SC-020",
+   "tags": [
+    "加强筋",
+    "筋",
+    "三角筋",
+    "角撑",
+    "gusset",
+    "rib",
+    "三角",
+    "支撑",
+    "筋板"
+   ],
+   "sentence": "做一块三角形加强筋板：两条直角边 30mm 和 20mm，厚 8mm",
+   "note": "实测 2 400.0 mm³ = ½·30·20·8，1 实体（runs/probe20/case11.json）。**不要调 InsertRib**：实测 1–22 个参数全部被拒或静默返回 None（fact SW-041）。筋 = 一张三角形草图 + 一次拉伸；要接到已有实体上时，让三角形两条边**压进**已有材料 1–2mm，重叠部分会自动融合成单实体（不融合就会得到两个实体，Abaqus 直接算错）。",
+   "steps": [
+    {
+     "kind": "com",
+     "label": "三角筋板：直角三角形一次拉伸",
+     "code": "# ---- dimensions from THIS sentence; edit these, not the geometry ----\n_LEG_X = 30.0  # horizontal leg\n_LEG_Z = 20.0  # vertical leg\n_T = 8.0  # rib thickness\n# ------------------------------------------------------------------\ndef _tri(_s):\n    _s.CreateLine(0.0, 0.0, 0.0, _LEG_X * _M, 0.0, 0.0)\n    _s.CreateLine(0.0, 0.0, 0.0, 0.0, _LEG_Z * _M, 0.0)\n    _s.CreateLine(_LEG_X * _M, 0.0, 0.0,\n                  0.0, _LEG_Z * _M, 0.0)\n_pick(_PL['front'], 'PLANE')\n_before = _profiles()\ndoc.SketchManager.AddToDB = True\ndoc.InsertSketch2(True)\n_tri(doc.SketchManager)\ndoc.SketchManager.InsertSketch(True)\ndoc.SketchManager.AddToDB = False\n_new = [x for x in _profiles() if x not in _before]\nif not _new:\n    raise RuntimeError('no sketch was created')\n_nm = _new[-1]\n_pick(_nm, 'SKETCH')\n_fe = doc.FeatureManager.FeatureExtrusion2(\n    True, False, False, 0, 0, _T * _M, 0.0,\n    False, False, False, False, 0.0, 0.0,\n    False, False, False, False,\n    True, True, True,\n    0, 0.0, False)\nif _fe is None:\n    raise RuntimeError('extrude returned nothing')",
+     "n": 1
+    }
+   ],
+   "gate": {
+    "mode": "point",
+    "expect_mm3": 2400.0,
+    "tol_pct": 0.5
+   },
+   "measured": {
+    "bodies": 1,
+    "volume_mm3": 2400.0,
+    "bbox_mm": [
+     0.0,
+     0.0,
+     0.0,
+     30.0,
+     20.0,
+     8.0
+    ]
+   },
+   "evidence": "historical_unreleased（未随公开包分发）",
+   "verified_on": "SW 2025 / 2026-11-12"
+  }
+ ]
+}

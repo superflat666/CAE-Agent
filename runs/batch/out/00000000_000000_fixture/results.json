@@ -1,0 +1,27 @@
+{
+  "cases": {
+    "F001": {
+      "case": "F001",
+      "family": "fixture",
+      "ok": true,
+      "status": "built",
+      "volume_mm3": 8000.0,
+      "bodies": 1
+    },
+    "F002": {
+      "case": "F002",
+      "family": "fixture",
+      "ok": false,
+      "status": "env_error",
+      "volume_mm3": null,
+      "bodies": null
+    }
+  },
+  "summary": {
+    "pass": 1,
+    "fail": 0,
+    "env_error": 1,
+    "skipped": 0
+  },
+  "_note": "synthetic fixture, NOT a measured run: selftest_trend needs one parseable results.json under out/ and the historical runs are not distributed. One passing case and one env_error so both the pass and the ENV path are exercised."
+}

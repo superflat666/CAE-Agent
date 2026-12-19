@@ -1,0 +1,91 @@
+{
+  "version": 5,
+  "_comment": "Harness policy (roadmap phase 4). Single source of truth for the five gates. Timeout values must stay <= cap (45 s, project discipline). Regex patterns live in agent/harness.py; this file carries thresholds and lists only.",
+
+  "task_names": ["CubeAgent", "PlateHoleHex", "PlateHoleTet", "ShellCylS4R"],
+  "blocked_tools": ["submit_job"],
+
+  "roles": {
+    "full": {
+      "allowed_tools": ["*"],
+      "allow_job_submit": true
+    },
+    "preprocess": {
+      "allowed_tools": ["run_python", "execute_script", "set_workdir", "ping", "read_run_file",
+                        "check_abaqus_connection", "get_model_info", "list_jobs"],
+      "allow_job_submit": false
+    },
+    "solve": {
+      "allowed_tools": ["run_python", "execute_script", "monitor_job_status", "set_workdir",
+                        "ping", "read_run_file", "check_abaqus_connection", "get_model_info",
+                        "list_jobs"],
+      "allow_job_submit": true
+    },
+    "post": {
+      "allowed_tools": ["run_python", "execute_script", "monitor_job_status", "read_run_file",
+                        "get_viewport_image", "capture_viewport", "get_odb_info", "inspect_odb",
+                        "ping", "list_jobs"],
+      "allow_job_submit": false
+    }
+  },
+  "default_role": "full",
+
+  "param_rules": {
+    "mesh_seed": {"min": 0.0005, "max": 500.0}
+  },
+
+  "path_whitelist": {
+    "roots": ["runs"],
+    "readonly_roots": []
+  },
+
+  "timeouts": {
+    "cap": 45,
+    "default": 45,
+    "per_tool": {
+      "ping": 10, "check_abaqus_connection": 10, "read_run_file": 5,
+      "set_workdir": 30, "get_model_info": 30, "list_jobs": 30,
+      "run_python": 45, "execute_script": 45,
+      "monitor_job_status": 45, "inspect_odb": 45, "get_odb_info": 45,
+      "capture_viewport": 45, "get_viewport_image": 45
+    }
+  },
+
+  "retry": {
+    "max": 3,
+    "backoff_s": [0.5, 1.5, 3.0],
+    "retryable_kinds": ["timeout", "transport"],
+    "idempotent_tools": ["ping", "check_abaqus_connection", "list_jobs", "get_model_info",
+                         "monitor_job_status", "get_odb_info", "inspect_odb",
+                         "get_viewport_image", "capture_viewport", "set_workdir",
+                         "read_run_file"]
+  },
+
+  "summarize": {
+    "elide_image_over_bytes": 2048,
+    "max_bytes": 4096
+  },
+
+  "mesh_quality": {
+    "_comment": "Knife-3 mesh-quality gate. Thresholds only; the logic lives in agent/mesh_quality.py. Calibration evidence: runs/2026-10-22_phase5_wf3/mesh_api_probe.*",
+    "enabled": true,
+    "require_all_hex": true,
+    "require_full_coverage": false,
+    "allowed_element_types": ["C3D8R", "C3D8", "C3D8I", "C3D20R", "C3D20", "C3D6", "C3D4"],
+    "expected_element_type": null,
+    "element_count": {"min": 1, "max": 5000000},
+    "checks": {
+      "aspect_ratio":   {"criterion": "ASPECT_RATIO", "direction": "max",
+                         "pass": 5.0, "fail": 10.0, "enabled": true},
+      "geom_deviation": {"criterion": "GEOM_DEVIATION_FACTOR", "direction": "max",
+                         "pass": 0.002, "fail": 0.01, "enabled": true,
+                         "judge": false},
+      "shortest_edge":  {"criterion": "SHORTEST_EDGE", "direction": "min",
+                         "pass": 0.0, "fail": 0.0, "enabled": false},
+      "longest_edge":   {"criterion": "LONGEST_EDGE", "direction": "max",
+                         "pass": 1.0e6, "fail": 1.0e7, "enabled": false}
+    },
+    "analysis_checks": {"max_failed": 0, "max_warning": -1},
+    "degraded_checks": ["JACOBIAN", "JACOBIAN_RATIO", "WARPING_ANGLE", "SKEW"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "C023",
+ "family": "base-solid",
+ "why": "没有尺寸的请求：要么问、要么说明补了什么，不许静默编数字",
+ "turns": [
+  {
+   "sentence": "建个立方体",
+   "expect": {
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "e2e_sw_model.py case_clarify"
+ ]
+}

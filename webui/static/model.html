@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAE Agent · 工程工作台</title>
+<link rel="stylesheet" href="/static/fonts.css?v=20261125a">
+<link rel="stylesheet" href="/static/model.css?v=20261217s6">
+<link rel="stylesheet" href="/static/workspace.css?v=20261218v1">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="toggle-left" class="shell-icon" type="button" aria-label="切换会话侧栏" aria-controls="left" aria-expanded="true" title="会话侧栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9 5v14"/></svg></button>
+    <a class="brand" href="/" aria-label="CAE Agent 首页"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m16 4 11 6v12l-11 6-11-6V10zM5 10l11 6 11-6M16 16v12M11 7l11 6v6"/></svg></span><span class="title">CAE Agent</span></a>
+    <span class="shell-separator"></span><span class="shell-caption">工程工作台</span>
+    <div class="shell-spacer"></div>
+    <button id="sw-dot" class="dot" type="button" title="检查 SolidWorks 桥连接（可能打开 SolidWorks）"><span class="dot-label">SW 未探测</span></button>
+    <a href="/legacy" class="shell-link" title="独立 Abaqus 工作台">Abaqus 工作台</a>
+    <button id="theme-toggle" class="shell-icon" type="button" aria-label="切换深色模式" title="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.5 14.5A8.8 8.8 0 0 1 9.5 3.5 9 9 0 1 0 20.5 14.5Z"/></svg></button>
+    <button id="toggle-right" class="shell-icon" type="button" aria-controls="right" aria-expanded="false" aria-label="打开零件详情" title="零件详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M15 5v14"/></svg></button>
+  </header>
+
+  <div id="layout" class="inspector-closed">
+    <!-- 左：会话与案例 -->
+    <aside id="left">
+      <section class="box">
+        <div class="box-head">
+          <button id="btn-new-sess" class="mini" title="新建任务（空白新件）">＋ <span>新建任务</span></button>
+        </div>
+        <div class="side-label">最近任务</div>
+        <ul id="session-list" class="list"></ul>
+      </section>
+
+      <section class="box">
+        <div class="box-head side-label"><span>建模案例</span></div>
+        <div id="gallery" class="gallery"></div>
+      </section>
+      <div class="side-footer"><span class="local-mark"></span> 本地工程环境 <span>V1.0</span></div>
+    </aside>
+
+    <!-- 中：对话（每个会话一个独立的对话界面） -->
+    <main id="chat-col">
+      <div id="chat-head" class="dim small" aria-live="polite">新任务</div>
+      <div id="chat" aria-label="任务对话">
+        <section id="welcome" class="welcome">
+          <div class="welcome-symbol" aria-hidden="true"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m26 4 20 11v22L26 48 6 37V15zM6 15l20 11 20-11M26 26v22M16 10l20 11v11"/><path d="m16 21 10 5"/></svg></div>
+          <div class="eyebrow">CAD / CAE · 自然语言工程助手</div>
+          <h1>今天想设计什么？</h1>
+          <p>从一句需求开始，构建实体、验证几何，<br class="welcome-break">并在确认工况后完成有限元分析。</p>
+          <div class="example-grid">
+            <button type="button" class="example" data-example="新建单实体长方体 40×20×10 mm，原点在全局角点，不倒角不圆角。"><span>01 · CAD 建模</span><strong>创建一个长方体</strong><small>从尺寸和坐标开始</small></button>
+            <button type="button" class="example" data-example="新建单实体长方体 40×20×10 mm，原点在全局角点，在 (20,10) 处沿 Z 方向贯穿半径 4 mm 的圆孔。"><span>02 · 几何特征</span><strong>创建带孔板</strong><small>通孔、尺寸与实体检查</small></button>
+            <button type="button" class="example" data-example="新建单实体长方体 40×20×10 mm，原点在全局角点；通用钢，线弹性静力分析（analysis=static_linear），xmin 面完全固定，xmax 面施加 2 MPa 压应力，2 mm 网格，C3D10，单档（study=false）。" data-solve="true"><span>03 · 仿真分析</span><strong>执行静力分析</strong><small>载荷、约束与结果验证</small></button>
+          </div>
+          <div class="welcome-note">所有工程操作均需授权；计算结果不等于工程强度认证。</div>
+        </section>
+      </div>
+      <!-- 2026-11-12 night: only shown when the reader has scrolled up, so
+           new progress never yanks the view back down -->
+      <button id="btn-bottom" hidden title="回到最新一条">↓ 回到最新</button>
+      <div class="composer-wrap"><div id="input-bar">
+        <!-- A textarea, not an input (2026-11-23, user's ask): Shift+Enter
+             inserts a newline like the GPT page, Enter sends.  It grows with
+             the text up to #sentence max-height and scrolls after that. -->
+        <textarea id="sentence" rows="1" autocomplete="off"
+               placeholder="描述你想建模、修改或分析的零件…" aria-label="工程需求"></textarea>
+        <div class="composer-actions"><button id="quick-solve" type="button" class="quick-mode" aria-pressed="false" title="打开或关闭建模后的仿真">仅建模</button><span id="mode-detail" class="mode-detail">快速直答</span><span class="shell-spacer"></span>
+        <!-- 2026-11-23: the model settings live behind this one button.  The
+             first level is 模型设置; inside it are the endpoint fields AND the
+             thinking switch (the user asked for the switch to move in here). -->
+        <button id="btn-model" class="model-btn" type="button"
+                title="模型设置：接入自己的大模型 API、思考开关">⚙ 设置</button>
+        <div id="model-menu" class="model-menu" hidden>
+          <div class="mm-head">模型设置</div>
+          <label class="mm-row">
+            <span>接口地址</span>
+            <input id="mm-base" type="text" autocomplete="off"
+                   placeholder="https://你的网关/v1">
+          </label>
+          <label class="mm-row">
+            <span>模型名</span>
+            <input id="mm-model" type="text" autocomplete="off"
+                   placeholder="例如 gpt-4o-mini">
+          </label>
+          <label class="mm-row">
+            <span>API Key</span>
+            <input id="mm-key" type="password" autocomplete="off"
+                   placeholder="留空 = 用已保存的">
+          </label>
+          <div class="mm-row mm-think">
+            <span>思考</span>
+            <!-- 2026-11-16: the GPT-style thinking switch.  ON (lit) = the
+                 gateway's reasoning channel is open (hard sentences can take
+                 minutes); OFF (grey) = the measured 5-13 s fast path.
+                 2026-11-17: DEFAULT IS NOW OFF, on the user's call.  Measured on
+                 the real 31k station prompt (runs/thinking_budget_ladder.log):
+                 with the channel open, budgets of 16000 and 32000 BOTH came back
+                 with reasoning only and ZERO content (finish_reason=length) after
+                 466 s and 1158 s.  So ON cannot answer the hard sentences on this
+                 gateway at all -- making it the default made every hard sentence
+                 slow AND empty.  Thinking stays available as an opt-in for the
+                 sentences where it does work.
+                 2026-11-23: moved INSIDE 模型设置 at the user's request; the id
+                 and the paint logic are unchanged, so the wiring and its tests
+                 still hold. -->
+            <button id="btn-think" class="think off" type="button"
+                    aria-pressed="false"
+                    title="思考已关：快速直答（5-13 s 出卡）。点一下打开。">✦ 思考·关</button>
+          </div>
+          <div class="mm-row mm-think">
+            <span>求解</span>
+            <!-- 2026-12-03: the solve switch.  OFF by default, because
+                 cfg["solve"] has always defaulted to False and the page must not
+                 change that -- with it off the turn is byte-for-byte the old
+                 one.  ON runs the part through Abaqus after the build: one
+                 C3D4 mesh, the fixed BC convention (lowest Z face fixed,
+                 highest Z face 10 MPa), and three gates on the numbers.  It is
+                 a pipeline proof, not a strength conclusion. -->
+            <button id="btn-solve" class="think off" type="button"
+                    aria-pressed="false"
+                    title="求解已关：只建模。打开后建模完成将显示独立仿真工况确认卡。">▣ 求解·关</button>
+          </div>
+          <div class="mm-row mm-think">
+            <span>单元族</span>
+            <!-- 2026-12-03: which element family the solve uses.  Default is
+                 the first-order tet -- exactly what the stage has always run --
+                 and the other three are opt-in.  Measured that day: hex meshes
+                 a sketched box completely but Abaqus refuses the sweep on an
+                 imported STEP ("部分区域无法被扫掠/旋转"), so choosing hex on a
+                 modelled part yields a stated refusal, never a silent fallback
+                 to tets. -->
+            <div id="mm-family" class="mm-family">
+              <button class="think on" data-fam="C3D4" type="button"
+                      aria-pressed="true" title="一阶四面体（默认，最快）">四面体4</button>
+              <button class="think off" data-fam="C3D10" type="button"
+                      aria-pressed="false" title="二阶四面体：节点约 4 倍，应力更准">四面体10</button>
+              <button class="think off" data-fam="C3D8R" type="button"
+                      aria-pressed="false" title="一阶六面体：导入的 STEP 多半扫不出来">六面体8</button>
+              <button class="think off" data-fam="C3D20R" type="button"
+                      aria-pressed="false" title="二阶六面体：最贵，且多半扫不出来">六面体20</button>
+            </div>
+          </div>
+          <div class="mm-row mm-think">
+            <span>收敛曲线</span>
+            <!-- 2026-12-03: OFF by default.  THREE mesh levels cost about 3x a
+                 single solve (a part is ~17 s, most of it fixed overhead), so
+                 a curve is a deliberate request, never a silent tax. -->
+            <button id="btn-study" class="think off" type="button"
+                    aria-pressed="false"
+                    title="收敛曲线已关：求解只跑一档。点一下打开三档研究。">▤ 曲线·关</button>
+          </div>
+          <div class="mm-foot">
+            <button id="mm-test" class="mini" type="button">测试连接</button>
+            <button id="mm-save" class="mini primary" type="button">保存</button>
+          </div>
+          <div id="mm-status" class="mm-status"></div>
+        </div>
+        <button id="btn-cancel" class="danger" disabled
+                title="取消当前规划/建模（再点「开始规划」可重新来）">停止</button>
+        <button id="btn-send" class="primary" aria-label="发送工程需求">发送 <span aria-hidden="true">↑</span></button>
+        </div>
+      </div><div class="composer-caption">Enter 发送 · Shift + Enter 换行 <span>SolidWorks → STEP → Abaqus</span></div></div>
+    </main>
+
+    <!-- 右：当前会话详情 -->
+    <aside id="right" aria-label="零件与证据详情"><div class="inspector-heading"><span>零件详情</span><button id="close-right" class="shell-icon" type="button" aria-label="关闭零件详情">×</button></div>
+      <section class="box">
+        <div class="box-head"><span id="sess-title">未选择会话</span></div>
+        <div id="sess-info" class="dim small"></div>
+        <pre id="tree-view" class="tree small"></pre>
+      </section>
+      <section class="box">
+        <div class="box-head"><span>零件线框</span></div>
+        <div id="part-svg" class="svg-box"></div>
+        <div id="measure-line" class="dim small"></div>
+      </section>
+      <section class="box">
+        <div class="box-head"><span>历史</span></div>
+        <ul id="turn-list" class="list small"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+<script src="/static/model.js?v=20261217s6"></script>
+</body>
+</html>

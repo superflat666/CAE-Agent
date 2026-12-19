@@ -1,0 +1,39 @@
+# local build artifacts
+.release_build
+.venv/
+.venv-step/
+venv/
+.env
+.env.*
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# local configuration (see configure.py)
+config.local.json
+config.local.json.next
+agent/.env.local
+agent/model_settings.json
+agent/model_settings.json.next
+
+# run products
+sessions/*
+!sessions/.gitkeep
+runs/batch/out/*
+!runs/batch/out/README.md
+# One synthetic fixture ships on purpose: selftest_trend asserts a parseable
+# results.json exists under out/.  It is marked as a fixture inside the file and
+# carries no measured run.
+!runs/batch/out/00000000_000000_fixture/
+!runs/batch/out/00000000_000000_fixture/results.json
+__pycache__/
+
+# Machine-local history; never commit user requests or solver outputs.
+knowledge/script_failures.jsonl
+knowledge/runs.jsonl
+benchmarks/local-results/

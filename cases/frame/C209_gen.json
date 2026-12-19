@@ -1,0 +1,68 @@
+{
+ "id": "C209",
+ "family": "frame",
+ "why": "底板 + 2 根不重叠立柱（每轮加一根）：连续追加都该走增量",
+ "turns": [
+  {
+   "sentence": "建一块 200×100×10 的底板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=200*100*10",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100.0,
+     -50.0,
+     0,
+     100.0,
+     50.0,
+     10
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在底板顶面立第 1 根 20×20 的方柱，中心在 x=-60、y=0，柱底 z=10、柱顶 z=70",
+   "expect": {
+    "volume_mm3": "=200*100*10 + 20*20*60*1",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100.0,
+     -50.0,
+     0,
+     100.0,
+     50.0,
+     70
+    ],
+    "exec": "incr",
+    "status": "built",
+    "changed_min": 1
+   }
+  },
+  {
+   "sentence": "在底板顶面立第 2 根 20×20 的方柱，中心在 x=60、y=0，柱底 z=10、柱顶 z=70",
+   "expect": {
+    "volume_mm3": "=200*100*10 + 20*20*60*2",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100.0,
+     -50.0,
+     0,
+     100.0,
+     50.0,
+     70
+    ],
+    "exec": "incr",
+    "status": "built",
+    "changed_min": 1
+   }
+  }
+ ],
+ "cites": [
+  "SC-009",
+  "SC-011",
+  "SW-015"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "柱底 z=T、柱顶 z=T+h，只与底板的上表面接触，所以柱的体积是完整的 w*d*h，不与底板重叠；每轮再加一根就是再加一个 w*d*h。"
+}

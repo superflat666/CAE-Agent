@@ -1,0 +1,68 @@
+{
+ "id": "C305",
+ "family": "holes",
+ "why": "板 + φ10 通孔 + 90° 锥沉到 φ20：锥座必须画在**上视基准面**",
+ "turns": [
+  {
+   "sentence": "建一块 100×100×8 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=100*100*8",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     8
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在板中心打一个 φ10 的贯穿通孔",
+   "expect": {
+    "volume_mm3": "=100*100*8 - pi*5**2*8",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     8
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "再把孔口做成 90° 锥沉，锥沉后大端直径 φ20，锥座从板顶面往下 5mm 深",
+   "expect": {
+    "volume_mm3": "=100*100*8 - pi*5**2*8 - (pi*5/3*(10**2 + 10*5 + 5**2) - pi*5**2*5)",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     8
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "exercises": [
+  "F2"
+ ],
+ "cites": [
+  "SC-017",
+  "SW-035"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave4_cases.py",
+ "derivation_note": "锥座体积 = 大端圆台 − 孔内那一段：pi*10^2*5/3 − pi*5^2*5/3。通孔那一段已经在第 2 轮减过，不能在锥座里再减一次。轮廓必须画在上视基准面（含 Z 轴），否则 FeatureRevolve2 返回特征但什么都不切。"
+}

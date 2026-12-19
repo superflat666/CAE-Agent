@@ -1,0 +1,31 @@
+{
+ "id": "C422",
+ "family": "thin-wall",
+ "why": "薄壁筒 φ320 壁厚 6 高 240",
+ "turns": [
+  {
+   "sentence": "做一个薄壁圆筒，轴线沿 Z，底面在 z=0：外径 φ320、壁厚 6、高 240",
+   "expect": {
+    "volume_mm3": "=pi*(160**2-154**2)*240",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -160.0,
+     -160.0,
+     0,
+     160.0,
+     160.0,
+     240
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-006"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

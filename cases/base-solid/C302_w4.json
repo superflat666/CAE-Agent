@@ -1,0 +1,52 @@
+{
+ "id": "C302",
+ "family": "base-solid",
+ "why": "两块 200×150×20 叠起来（z 0..20、20..40）：偏移拉伸的最短形式",
+ "turns": [
+  {
+   "sentence": "建一块 200×150×20 的平板，中心在原点，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=200*150*20",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100.0,
+     -75.0,
+     0,
+     100.0,
+     75.0,
+     20
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "在这块板的上表面（z=20）再叠一块 200×150×20 的板，占 z 20..40",
+   "expect": {
+    "volume_mm3": "=200*150*20*2",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -100,
+     -75,
+     0,
+     100,
+     75,
+     40
+    ],
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "exercises": [
+  "F1",
+  "F3"
+ ],
+ "cites": [
+  "SW-053",
+  "SW-024"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave4_cases.py",
+ "derivation_note": "第二块必须用 T0=3 + StartOffset=20；用 T0=0 会得到 200×150×40 的单块板。"
+}

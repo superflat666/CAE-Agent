@@ -1,0 +1,31 @@
+{
+ "id": "C213",
+ "family": "revolve",
+ "why": "阶梯轴 φ50×20 + φ40×30：一个回转轮廓画全部段，大端在下（第一版写「小端在下」，与给出的直径矛盾 —— 句子错，不是模型错）",
+ "turns": [
+  {
+   "sentence": "做一根阶梯轴：φ50×20 在下、φ40×30 在上，总长 50mm，从 z=0 开始，大端在下",
+   "expect": {
+    "volume_mm3": "=pi*25**2*20 + pi*20**2*30",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -25.0,
+     -25.0,
+     0,
+     25.0,
+     25.0,
+     50
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-012",
+  "SW-035"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "每段是 pi*r^2*L，段与段只共享一个端面（零体积重叠），所以体积直接相加。bbox 的半径取最大那段。"
+}

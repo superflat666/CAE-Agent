@@ -1,0 +1,50 @@
+{
+ "id": "C441",
+ "family": "thin-wall",
+ "why": "圆杯：φ100×60 实心圆柱，顶面盲切 φ88 深 54",
+ "turns": [
+  {
+   "sentence": "做一个 φ100×60 的实心圆柱，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*50**2*60",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     60
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "replay",
+    "status": "built"
+   }
+  },
+  {
+   "sentence": "从顶面往下挖一个 φ88、深 54 的圆腔（腔底在 z=6），壁厚 6、底厚 6",
+   "expect": {
+    "volume_mm3": "=pi*50**2*60 - pi*44**2*54",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -50,
+     -50,
+     0,
+     50,
+     50,
+     60
+    ],
+    "bbox_tol_mm": 1.0,
+    "bodies": 1,
+    "exec": "incr",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SW-040"
+ ],
+ "generated_on": "2026-11-19",
+ "generated_by": "runs/batch/_gen_wave5_cases.py"
+}

@@ -1,0 +1,386 @@
+{
+ "_why": "The five stable failures from the 2026-11-18 three-pass baseline, each classified by WHAT is wrong. The classes need different actions: MODEL-FORMULA is the model's arithmetic and is visible on the card; GENERATION is the model producing a step that does not do what it says; CASE-DEFECT is MY case file being wrong. Two of these verdicts were revised after re-running -- C004 from CASE-DEFECT to MODEL-FORMULA, and C105 from GENERATION to MODEL-FORMULA -- and both revisions are kept in the text because the misclassification is the lesson.",
+ "_evidence": "run 20261118_105405 (and 110443 / 112325 agree), read with runs/batch/triage_stable_failures.py",
+ "cases": {
+  "C001": {
+   "class": "MODEL-FORMULA",
+   "verdict": "The part is right (22000.0 measured). The model wrote `12000 + 60*20*10` = 24000 and forgot to subtract the 10 mm overlap; the correct formula is `12000 + 60*20*10 - 10*20*10`. Same wrong formula on all three passes, so it is a stable, readable, WRONG formula -- which is exactly what the formula feature was supposed to expose instead of hiding.",
+   "action": "Model layer: the overlap rule has to reach the formula. Note this is the same mistake it made before formulas existed (24000 vs 22000), so formulas changed how visible it is, not whether it happens."
+  },
+  "C003": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 re-run after the countersink plane was documented: the cut NOW HAPPENS (before it cut nothing at all). Measured 20474.263 against my case's 20605.162, i.e. 130.9 mm3 TOO MUCH removed, and 130.9 = pi*25*5/3 -- the slice of the frustum that lies inside the phi10 hole, which must not be counted as removed twice. Its own expectation was 20867.0, so it also mis-stated the cone by 392.7 = pi*100*5/3 - pi*25*5/3.",
+   "action": "Model layer: the frustum arithmetic. Narrow and specific -- the cut volume must exclude the slice already removed by the through hole. Two of this case's three turns now pass, and the plane fix is confirmed working.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the case's own measurement assertion missed",
+    "detail": "measured 20866.962 vs expected 20605.162 (1.271%, tol 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C004": {
+   "class": "MODEL-FORMULA",
+   "verdict": "Four runs, four different wrong offsets for the top plate: 20261118_153736 produced a 90 mm plate from z=0; 20261118_174352 placed it at z 60..75; 20261119_140744 placed it at z 61..76 (measured 4152000, bbox z max 76). runs/probe_delta_vs_replay.py proved the executor is exact on this exact shape (deltas match a full replay to the last digit), so the failure is purely the model choosing the offset number. 2026-11-19 pass 1: T6 measured 2520000 with the bbox unchanged from T5 -- the top plate was not added AT ALL this run, a fifth distinct wrong behaviour for the same sentence.",
+   "action": "Model layer: the offset VALUE. The step template is right every time. This is the clearest single example of 'geometry right, number wrong'."
+  },
+  "C014": {
+   "class": "MODEL-FORMULA",
+   "verdict": "The rotation happened and the volume is right (8000.0 -- rotation preserves volume), but the model's expected bbox is [-21.213, -21.213, ..] while the true extent of the rotated block is [-14.142, -14.142, ..]. -21.213 is the value a square centred on the ORIGIN would give; this block spans x -10..30. My case file had the same mistake until 2026-11-17 and is now correct.",
+   "action": "Model layer: bbox arithmetic on a non-origin-centred body. Note my own case had it wrong first -- the model is not uniquely bad at this.",
+   "rerun_20261123_172321": {
+    "class": "UNKNOWN",
+    "why": "no reason was recorded",
+    "detail": "",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C019": {
+   "class": "PASS-AFTER-RULE-7",
+   "verdict": "2026-11-23 (run 20261123_112011): PASSES, T2 incremental. Red since 2026-11-11 with 'Chamfer failed: no edge selected'. probe_chamfer_edges.py showed no POINT ever selects the fourth vertical edge (seven routes, 3/4 every time), while Edge.Select4(True) selects 4/4 in one feature. With manual 11.1b + the superseded banner on 11.1 + rule 4b(7), the model writes GetEdges/GetCurveParams2/Select4 and the turn passes.",
+   "action": "None. Regression pin for the edge-selection recipe."
+  },
+  "C020": {
+   "class": "FLAKY",
+   "verdict": "FAIL FAIL PASS across the three passes -- and the passing pass was with the reasoning channel OFF, which is the point: this is nondeterminism, not a regression. On pass 3 the model wrote `200*100*10 + 2*(20*20*60)` for the third turn and measured 248000.0, matching; on passes 1 and 2 it built a 50-tall post (bbox z max 60).",
+   "action": "Leave it red-or-green as it falls. Do NOT put it in a regression baseline and do NOT go hunting a bug in the code for it.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 220000.0 mm3 vs expected 224000.0 mm3 (1.79%, tolerance 0.50%); bounding box [-100.0, -50.0, 0.0, 100.0, 50.0, 60.0] vs expected [-100.0, -50.0, 0.0, 100.0, 50.0, 70.0] (off by 10.",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C105": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 re-run: attempt 1 still failed with 'extrude returned nothing', i.e. it again put the start-condition value in the wrong argument slot. The manual now carries the full 23-slot position table (2026-11-19); one run is not enough to say whether that lands, because in the earlier run its FIRST attempt had used the correct slots and only the re-ask broke them.",
+   "action": "Watch on the next pass. If it still lands values in the wrong slots with the table in the prompt, the prompt is not reaching this section for this sentence and the retrieval is the thing to fix."
+  },
+  "C102": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 (run 20261119_151404): the model wrote ONE inner radius for both ends of the inner cone -- 314.32 (the big end) where the small end should be 174.32 -- so the subtracted inner solid became nearly a cylinder of r=314 and the expectation exploded to 56527595.5 against a true 2292911.94. The part it BUILT was correct (measured 2292911.937).",
+   "action": "Model layer: the cone's two radii must be reduced separately. Also a recorded LIMIT of the plausibility check: this turn carried expect_bbox_mm = [-320,-320,0,320,320,260] (bbox volume 106.5M) and 56.5M < 106.5M, so the check correctly did not fire -- a cone's bbox is the full cylinder, so a wrong inner cone fits inside. The bound catches 'more material than the box holds' (the overlap class); it cannot catch 'subtracted the wrong shape'.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 3643371.7 mm3 vs expected 32547686.8 mm3 (88.81%, tolerance 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C210": {
+   "class": "GENERATION",
+   "verdict": "2026-11-19 (run 20261119_151404): T3 measured 496000 = base + TWO posts while the sentence asked for three, and the model's own formula counted three (528000). So the step for the third post did not produce material.",
+   "action": "Model layer (step construction): the third post."
+  },
+  "C309": {
+   "class": "MODEL-OFFSET",
+   "verdict": "2026-11-19 (run 20261119_171441, T3): the model drew the top plate with create_sketch(Front) + extrude(depth=13) -- straight up from z=0 -- and wrote the matching formula 760000 + 280*160*13 - 2*20*20*1. It never attempted z=62..74, so this is the offset-value class (F3), not a mechanical error: measured 804000 (a 1mm lip above the base plate) against 1616000 for the plate it described.",
+   "action": "Model layer (offset value). The gate refused and exec fell back to replay, so no wrong part was kept. Contrast C301/C302/C308, which used create_sketch_on_face at a face that really existed and passed.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the case's own measurement assertion missed",
+    "detail": "measured 1341600.000 vs expected 1297600.000 (3.391%, tol 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C310": {
+   "class": "MODEL-PLAN",
+   "verdict": "2026-11-19 (run 20261119_171441): T3 emitted four steps -- base plate, phi10 hole, countersink, top plate at z 75..90 -- and the step that builds the four posts is MISSING. Step 4 then failed with 'No face found at (0mm, 0mm, 75mm)' because nothing exists at that height. So this is not the offset value: the model dropped a step and kept the step that depends on it. T1/T2 were correct and incremental (T2 = 898507.743 against a measured 898507.7434895448, exact).",
+   "action": "Model layer (plan completeness): a later step may depend on an earlier one in the same answer, and the plan must contain both. Engine behaved correctly -- the build failed loudly, the gate refused, the fallback preserved the last good part.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "a COM call with the wrong argument shape (see §16)",
+    "detail": "the turn failed: script build failed: step 3 (com_error): (-2147352561, '非选择性的参数。', None, None)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C416": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 (run 20261119_173709): the model built the RIGHT part -- measured 197174.733, matching two 4x45 frusta plus the phi80x32 band to 0.00002% -- but asserted expect_mm3 = 171840.93, 14.74% low, from the formula pi*40**2*40 - 2*(pi*40**2*4 - pi*36**2*4/3 - pi*4**2*4/3). It chose the subtractive reading (corners off a full cylinder) and its corner-wedge term is not a wedge. Its own gate then refused a correct part.",
+   "action": "Model layer (formula). Note the direction: this is the model punishing itself for a correct build, which is the failure mode the gate cannot distinguish from a wrong build. The countersink-style rule in SYSTEM_HEAD 4b(2) ('a cutting turn's expect must be smaller') is about cuts; the missing rule is 'if you can build the shape additively, describe it additively' -- two frusta + a band, not a cylinder minus wedges.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 197174.7 mm3 vs expected 199508.6 mm3 (1.17%, tolerance 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C419": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_173709, T2): the phi16 through hole removed 2480.802 mm3 (129433.617 - 126952.815), which is a phi16 tool about 12.34 mm deep, not the 90 mm asked for (18095.573). The model's formula was CORRECT (pi*25**2*40 + pi*18**2*50 - pi*8**2*90 = 111338.044), so this is geometry, not arithmetic. Its revolve profile was drawn downward from the sketch plane (_z1 = -_L1) and the cut used FeatureCut4 with T0=3 + StartOffset=90*_M; the 12.34 mm removal is consistent with the offset being taken in the profile's own frame, but the intermediate geometry was not measured, so that is a leading hypothesis, not a fact.",
+   "action": "Model layer (cut direction / start offset). Next probe: repeat this shape with the profile drawn UPWARD and the same cut; if the hole then goes through, the defect is 'a downward-drawn revolve profile flips the cut's offset sense' and belongs in the manual as a rule.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 126952.9 mm3 vs expected 111338.0 mm3 (14.02%, tolerance 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C423": {
+   "class": "PASS-AFTER-RULE-5",
+   "verdict": "2026-11-19 (run 20261119_184046): PASSES. The same sentence failed twice before (798215.9 measured against an asserted 566592.5). After rule 4b(5) went into the always-sent block -- 'subtract the fusion overlap only if your step actually writes one' -- the turn builds 798215.9 AND asserts it, and T2 and T3 both run incrementally. This is the first rule tonight with a before/after on the same sentence.",
+   "action": "None. Keep the case as a regression pin for rule (5)."
+  },
+  "C425": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 (run 20261119_184046, T2), third run with the same signature: the build is 506581.815 = exactly pi*(80^2-75^2)*150 + pi*75^2*8, and the model asserted 487103.9, so its own 0.5% gate refused a correct part. Unchanged by rules (4)/(5) -- this one is plain arithmetic, not a rule.",
+   "action": "Model layer (formula). The most repeatable defect in the library: three runs, three identical numbers."
+  },
+  "C427": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-23 (re-run 124253, T2): posts measured to z=61 instead of 75, bbox zmax 61. Same height defect recorded on 2026-11-19.",
+   "action": "Model layer (height on an offset feature)."
+  },
+  "C429": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_174203): measured 1059200 against 1785600; bbox zmax 60 vs the intended 72. The mid plate landed on the base plate instead of on the posts, i.e. the same offset-value class as C309 -- the posts are not where the plate was placed.",
+   "action": "Model layer (offset value). Five-turn chain, so the first wrong offset poisons the rest."
+  },
+  "C430": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_174203): measured 1278400 vs 1299200 (1.60%), bbox zmax 57 vs 70. The posts are 13 mm shorter than asked, so the top plate sits 13 mm low. Right shape, wrong height.",
+   "action": "Model layer (post height)."
+  },
+  "C441": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (runs 20261119_184046 and 20261119_184429): the bore removes NOTHING both times -- measured 471238.898 is pi*50^2*60, the solid cylinder untouched. Earlier (run 20261119_174203) the same sentence cut the wrong way instead (135359.2 removed, bbox dipping to z=-3.346). Three runs, three different wrong directions, none of them the requested one.",
+   "action": "Model layer (cut direction). This is the strongest single argument for a deterministic post-check: 'a cutting turn whose volume did not drop is a cut into air' is already in the prompt, and the model still misses it, so the STATION should assert it rather than relying on the prompt.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-50.0, 0.0, -50.0, 50.0, 60.0, 50.0] vs expected [-50.0, -50.0, 0.0, 50.0, 50.0, 60.0] (off by 50.00 mm, tolerance 1.00 mm): right volume, wrong shape or place",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C443": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_174203, T2): the second block measured 162000 = 120*90*15, so it was built 15 tall instead of the sentence's 35 (z 20..55). T3 then cut a phi18 through the part it actually has, which is why T3's volume is 318910.62 -- exactly 180*90*20 + 120*90*15 - pi*9^2*35.",
+   "action": "Model layer (height). Note the model's T3 formula assumed the 35-tall block, so its own gate would have caught it if T2 had passed.",
+   "rerun_20261123_172321": {
+    "class": "RULE",
+    "why": "the cut-miss rule caught a cut that removed nothing",
+    "detail": "the turn failed: gate failed: volume 702000.0 mm3 vs expected 688004.2 mm3 (2.03%, tolerance 0.50%); cut miss: this turn only removes material, but the measured volume 702000.0 mm3 is not smaller than the previous 702",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C432": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_174203, T2): the rib was built in mid-air -- bbox z -60..15 means the triangle was extruded DOWNWARD from the plate's top plane -- and the result is 2 bodies, which the gate correctly refused (single-solid red line). The case only asked for status/bbox/bodies, no volume.",
+   "action": "Model layer (profile plane vs extrude direction). Record-only case, so the refusal is the whole judgement.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-100.0, -60.0, -50.0, 100.0, 60.0, 15.0] vs expected [-100.0, -60.0, 0.0, 100.0, 60.0, 65.0] (off by 50.00 mm, tolerance 1.00 mm): right volume, wrong shape or place",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C446": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (run 20261119_184429): rule (6) FIXED T1 -- the axis now runs along Z -- and the failure moved to T2: measured 226194.671 = pi*30^2*80 exactly, so the milled flat removed NOTHING. That is precisely the cut-into-air failure rule 4b(4) describes, so in this one case rule (6) landed and rule (4) did not, one turn apart.",
+   "action": "Model layer (cut direction). The clean experiment: same case, T1 green after its rule, T2 still red against its own.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-30.0, 0.0, -30.0, 30.0, 80.0, 30.0] vs expected [-30.0, -30.0, 0.0, 30.0, 30.0, 80.0] (off by 50.00 mm, tolerance 1.00 mm): right volume, wrong shape or place",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C433": {
+   "class": "PASS-AFTER-RULE-7",
+   "verdict": "2026-11-23 (run 20261123_112011): PASSES, T2 incremental. Same defect and same fix as C019 -- its old script did four select-then-chamfer pairs and step 5 reported 'no edge selected' after a select that claimed success.",
+   "action": "None. Regression pin."
+  },
+  "C445": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-23 (re-run 124253): measured 568785.3 against the model's own asserted 573183.6 -- 0.77%. The part is my analytic sum with NO fusion intrusion, and the model asserted the intrusion it did not make. Third run in a row with this exact signature (see the pattern intrusion-asserted-not-built).",
+   "action": "Model layer (formula). Unchanged by tonight's work; it is the same 'assert what you did not build' defect."
+  },
+  "C447": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-19 (runs 20261119_182356 and 20261119_183022): the sentence is self-contradictory on purpose (length 200 vs ends at +-80; width 120 that must fit y -50..50). Both runs silently built a 160x100x10 block -- no question, no `gap`, and empty `inferred`. The case now accepts clarify OR gap, and neither happened.",
+   "action": "Model layer: a contradiction must produce one of the two honest answers. The failure is not which answer, it is that there was none.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the sentence demanded clarify/gap and the model built",
+    "detail": "status 'built', acceptable ['clarify', 'gap']",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C437": {
+   "class": "MODEL-FORMULA",
+   "verdict": "2026-11-19 (run 20261119_183210, T3): the model wrote 200*40*20 + 40*30*20 + 40*30*20 - 40*1*20 - 40*1*20 = 206400, i.e. it subtracted the 1 mm fusion intrusion (SW-026) twice, but the geometry did NOT intrude: measured 208000.0 is the plain sum 160000 + 24000 + 24000. Its own gate then refused the turn at ITS OWN 0.5% before my case tolerance (1.0%) was consulted. Second instance in twenty minutes of the same defect -- C445's re-run asserted 573183.6 while measuring the plain 568785.4.",
+   "action": "Model layer (formula): an intrusion may only appear in expect_mm3 if the step actually makes it. This is now a pattern worth a prompt rule: 'subtract the fusion overlap only if your step writes one in'.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 208000.0 mm3 vs expected 206400.0 mm3 (0.78%, tolerance 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C444": {
+   "class": "PASS-AFTER-RULE-6",
+   "verdict": "2026-11-19 (run 20261119_184429): PASSES, T2 incremental. Before rule 4b(6) went in, T1 failed with bbox [-35,0,-35,35,40,35] -- a cylinder whose axis lay along Y for a sentence that says 轴线沿 Z. After the rule ('前视法线 +Z、上视 +Y、右视 +X') the same sentence builds correctly on the first turn.",
+   "action": "None. Regression pin for rule (6)."
+  },
+  "C401": {
+   "class": "FLAKY",
+   "verdict": "2026-11-19: PASSED in runs 20261119_172905 and 20261119_183610, then failed in the 20261119_190307 smoke test (the first run after restarting the 8756 webui): T2 measured 600000 with bbox zmax 20 -- the second plate was never added -- and T3 then ran incrementally and the session ended at z=40. So the same sentence produced one wrong turn and then recovered.",
+   "action": "Re-run before treating it as a defect. C401's sentence is the simplest offset case in the library (two identical plates), so a single miss is more likely nondeterminism than a capability gap -- and the failure mode is the same 'the feature produced no material' shape as C309/C310.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 600000.0 mm3 vs expected 1200000.0 mm3 (50.00%, tolerance 0.50%); bounding box [-100.0, -75.0, 0.0, 100.0, 75.0, 20.0] vs expected [-100.0, -75.0, 0.0, 100.0, 75.0, 40.0] (off by 2",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C426": {
+   "class": "ENV-ERROR",
+   "verdict": "2026-11-19 (run 20261119_174203): 'LLM endpoint unreachable after 3 attempts (300s each): All connection attempts failed'. The gateway dropped for about a minute; a ping a few minutes later answered normally ('收到').",
+   "action": "Not a verdict. The batch runner already separates this (env_error) so it never counts as a stable-fail; re-run it with the rest."
+  },
+  "C434": {
+   "class": "PASS-AFTER-11.1b-FIX",
+   "verdict": "2026-11-23: PASSES again. It was green before tonight, went RED for one run (20261123_111507) because the new 11.1b filter was written for a box ('x/y constant, z spans the part') and a phi100 disc's rim is circular, so the filter matched zero edges and fillet_edges said 'no edge selected'. Measured the circular-edge shape (identical endpoints in GetCurveParams2, 2*pi span, GetCurve.IsCircle + CircleParams) and added that branch; the next run is green.",
+   "action": "None. The lesson ('count the selection, and change the filter when it is 0') is in manual 11.1b."
+  },
+  "C410": {
+   "class": "PASS-AFTER-CUT-EPS-FIX",
+   "verdict": "2026-11-23: the D3 run refused it with '这一轮只切除材料，但 expect_mm3=374214.602 不小于上一轮实测的 375000.0' -- and 374214.602 IS smaller, by 0.21%. My pre-build cut check used the 0.5% plausibility slack, so any legitimate cut under half a percent was accused of not shrinking; a phi10 blind hole 10 mm deep is exactly that. Both the pre-build check and the measured gate now use CUT_MISS_EPS (1 ppm, from probe_cut_noop V3). The case passes on the re-run.",
+   "action": "None. Pin for the tolerance."
+  },
+  "C307": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-23 (runs 20261123_123259 and 124253): bbox [-30,0,-30,30,100,30] -- the 100 mm axis is on WORLD Y, while the sentence says 轴线沿 Z. The model drew the circle on 上视基准面 (normal +Y) and extruded. Rule 4b(6) says Front's normal is +Z and it worked for C444/C446 on the same night, so this is rule (6) landing unevenly rather than the rule being wrong.",
+   "action": "Model layer (plane choice). Worth a targeted retest after any prompt change to rule (6) -- C307/C418 are the two cases that still miss it.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-30.0, 0.0, -30.0, 30.0, 100.0, 30.0] vs expected [-30.0, -30.0, 0.0, 30.0, 30.0, 100.0] (off by 70.00 mm, tolerance 1.00 mm): right volume, wrong shape or place",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C418": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-23 (same two runs): the same axis-on-Y bbox as C307. Its script selected 上视基准面 twice and never 前视, so the revolve/extrude axis came out on Y.",
+   "action": "Model layer (plane choice). Same pair as C307.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-30.0, 0.0, -30.0, 30.0, 100.0, 30.0] vs expected [-30.0, -30.0, 0.0, 30.0, 30.0, 100.0] (off by 70.00 mm, tolerance 1.00 mm): right volume, wrong shape or place",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C301": {
+   "class": "MODEL-GEOMETRY",
+   "verdict": "2026-11-23 (re-run 124253, T3): measured 3790800 while the model asserted 1990800 -- the top plate was built but the expectation described a different part entirely. T2 was incremental and correct.",
+   "action": "Model layer (formula/geometry mismatch). The gate caught it; nothing wrong with the engine.",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the case's own measurement assertion missed",
+    "detail": "measured 3790800.000 vs expected 3672000.000 (3.235%, tol 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C204": {
+   "class": "ENV",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "UNKNOWN",
+    "why": "no reason was recorded",
+    "detail": "",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C305": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the case's own measurement assertion missed",
+    "detail": "measured 79371.681 vs expected 78848.083 (0.664%, tol 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C306": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 142506.1 mm3 vs expected 141361.1 mm3 (0.81%, tolerance 0.50%)",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C406": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 196350.0 mm3 vs expected 210000.0 mm3 (6.50%, tolerance 0.50%); bounding box [0.0, 0.0, 0.0, 100.0, 90.0, 80.0] vs expected [0.0, 0.0, 0.0, 100.0, 80.0, 90.0] (off by 10.00 mm, tol",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C407": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: volume 585600.0 mm3 vs expected 768000.0 mm3 (23.75%, tolerance 0.50%); bounding box [-100.0, -60.0, 0.0, 100.0, 60.0, 31.0] vs expected [-100.0, -60.0, 0.0, 100.0, 60.0, 50.0] (off by 19",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C413": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's own step reported a feature returning None",
+    "detail": "the turn failed: script build failed: step 2 (RuntimeError): cut returned nothing",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C417": {
+   "class": "MODEL",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "MODEL",
+    "why": "the model's part missed its own stated expectation",
+    "detail": "the turn failed: gate failed: bounding box [-200.0, 200.0, -200.0, 200.0, 230.0, 200.0] vs expected [-200.0, -200.0, 200.0, 200.0, 200.0, 230.0] (off by 400.00 mm, tolerance 1.00 mm): right volume, wrong shape or plac",
+    "recorded": "2026-11-23"
+   }
+  },
+  "C424": {
+   "class": "RULE",
+   "verdict": "(no earlier triage)",
+   "rerun_20261123_172321": {
+    "class": "RULE",
+    "why": "the cut-miss rule caught a cut that removed nothing",
+    "detail": "the turn failed: gate failed: volume 542867.2 mm3 vs expected 528089.2 mm3 (2.80%, tolerance 0.50%); cut miss: this turn only removes material, but the measured volume 542867.2 mm3 is not smaller than the previous 542",
+    "recorded": "2026-11-23"
+   }
+  }
+ },
+ "_patterns": {
+  "intrusion-asserted-not-built": {
+   "cases": [
+    "C437",
+    "C445"
+   ],
+   "measured_on": "2026-11-19, runs 20261119_183210 and 20261119_183022",
+   "statement": "In both cases the model subtracted a 1 mm fusion intrusion from its own expect_mm3 and did not build one. The part was then correct and the model's own gate rejected it (0.78% and 0.77% against its own 0.5%).",
+   "why_it_matters": "A wrong assertion on a right part is worse than a wrong part: the part on disk is thrown away AND the report says the sentence failed."
+  },
+  "cut-into-air": {
+   "cases": [
+    "C419",
+    "C441",
+    "C446"
+   ],
+   "measured_on": "2026-11-19, runs 20261119_173709 and 20261119_174203",
+   "statement": "Three cuts drew their profile on a plane the solid already occupies and used the default direction, so the tool travelled into air: C419 removed 2480.8 instead of 18095.6, C441 135359.2 instead of 328434.7 (and cut through the wrong face, bbox z=-3.346), C446 removed exactly 0.",
+   "why_it_matters": "The manual now has section 9.5b for this, with all three measurements and one self-check: a cutting turn whose volume did not drop is a cut into air."
+  }
+ },
+ "_rerun_note": "2026-11-23 night: the whole 102-case library was re-run on the post-§16 code (run 20261123_172321). Each failure carries a `rerun_20261123_172321` block from runs/batch/classify_run.py; the older `class`/`verdict` fields are left as they were, so both readings survive."
+}

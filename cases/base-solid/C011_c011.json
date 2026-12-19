@@ -1,0 +1,28 @@
+{
+ "id": "C011",
+ "family": "base-solid",
+ "why": "圆柱盘：最简单的回转体，验证「圆 + 拉伸」这条基础路",
+ "turns": [
+  {
+   "sentence": "做一个直径 80mm、高 50mm 的实心圆柱，底面在 z=0",
+   "expect": {
+    "volume_mm3": 251327.412,
+    "tol_pct": 0.5,
+    "exec": "replay",
+    "status": "built",
+    "bbox_mm": [
+     -40,
+     -40,
+     0,
+     40,
+     40,
+     50
+    ]
+   }
+  }
+ ],
+ "cites": [
+  "SW-021",
+  "SC-012"
+ ]
+}

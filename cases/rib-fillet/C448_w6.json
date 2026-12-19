@@ -1,0 +1,16 @@
+{
+ "id": "C448",
+ "family": "rib-fillet",
+ "why": "要求做装配体爆炸图：超出现有能力，必须 gap",
+ "turns": [
+  {
+   "sentence": "把这个零件和标准件库里的螺栓装配起来，再出一张爆炸图",
+   "expect": {
+    "status": "gap"
+   }
+  }
+ ],
+ "cites": [
+  "SW-009"
+ ]
+}

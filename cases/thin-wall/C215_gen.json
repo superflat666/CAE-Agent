@@ -1,0 +1,31 @@
+{
+ "id": "C215",
+ "family": "thin-wall",
+ "why": "薄壁筒 φ600 壁厚 6 高 300：两同心圆一次拉伸",
+ "turns": [
+  {
+   "sentence": "做一个薄壁圆筒：外径 φ600mm、蒙皮壁厚 6mm、高度 300mm，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*(300**2-294**2)*300",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -300.0,
+     -300.0,
+     0,
+     300.0,
+     300.0,
+     300
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-006",
+  "SW-023"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "筒 = pi*(R_out^2 - (R_out-t)^2)*H。壁厚是径向量的（筒不是锥），所以内半径就是 R_out - t，不像锥壳要除母线斜度。"
+}

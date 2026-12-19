@@ -1,0 +1,31 @@
+{
+ "id": "C214",
+ "family": "thin-wall",
+ "why": "薄壁筒 φ400 壁厚 5 高 200：两同心圆一次拉伸",
+ "turns": [
+  {
+   "sentence": "做一个薄壁圆筒：外径 φ400mm、蒙皮壁厚 5mm、高度 200mm，轴线沿 Z，底面在 z=0",
+   "expect": {
+    "volume_mm3": "=pi*(200**2-195**2)*200",
+    "tol_pct": 0.5,
+    "bbox_mm": [
+     -200.0,
+     -200.0,
+     0,
+     200.0,
+     200.0,
+     200
+    ],
+    "exec": "replay",
+    "status": "built"
+   }
+  }
+ ],
+ "cites": [
+  "SC-006",
+  "SW-023"
+ ],
+ "generated_on": "2026-11-18",
+ "generated_by": "runs/batch/_gen_wave3_cases.py",
+ "derivation_note": "筒 = pi*(R_out^2 - (R_out-t)^2)*H。壁厚是径向量的（筒不是锥），所以内半径就是 R_out - t，不像锥壳要除母线斜度。"
+}

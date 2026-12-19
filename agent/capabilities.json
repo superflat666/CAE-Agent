@@ -1,0 +1,787 @@
+{
+  "version": 1,
+  "_comment": "单一能力源。大模型能调用的工具、每个工具能干什么/不能干什么、任务族能接什么/不能接什么、参数合法区间、中文字段名，全部只在这里写一次。其余位置（harness 策略、护栏超时表、任务规格范围、路由提示词、循环引擎提示词、SKILL.md、拒绝话术）都是它的派生物，一致性由 scripts/capability_check.py 离线校验。改这里之前先读 _why。",
+  "_why": [
+    "2026-10-28 刀 7 之前，能力真相分裂在四处、三种形态：结构化 JSON（workflow_policy / harness_policy）、代码常量（task_spec 的范围、guardrails 与 harness 各存一份工具清单）、自然语言（EXTRACT 提示词、system_prompt.md、SKILL.md、网页文案）。",
+    "实测已经漂了四处：①harness 的 mesh_seed 上限 300 卡住了合法请求（plate 的 seed_part 允许到 500）；②harness.py 的内置兜底策略缺 read_run_file；③SKILL.md 说「孔是超范围」而带孔板早已发布；④SKILL.md 列 12 个工具、system_prompt.md 列 5 个并禁止其中两个，而 harness 的 post 角色放行 inspect_odb。",
+    "本文件只描述「有什么、能干什么、边界在哪」。它不描述「怎么算」——建模配方在 workflow_policy.json 与 workflow.py 的脚本块里，判断阈值在 verification.py 与 failure_modes.py 里。能力表改变「话怎么说」，不改变「数怎么算」。"
+  ],
+  "environment": {
+    "gui": "Abaqus/CAE 2020",
+    "kernel_python": "2.7.15",
+    "bridge": {
+      "host": "127.0.0.1",
+      "port": 48152,
+      "plugin_version": "6.3.0"
+    },
+    "bridge_semantics": "桥把内核命令投到 CAE 主线程同步执行：命令跑多久，CAE 界面就冻结多久。有界冻结是正常，超过 45 s 的命令违反工程纪律。",
+    "submit_paths": {
+      "works": "GUI 会话内 job.submit（唯一可用路径）",
+      "broken": [
+        "abq2020 job=<name>（命令行）确定性失败",
+        "CAE noGUI 里 job.submit() 确定性失败",
+        "interactive 包装器返回码 0 是烟雾弹，作业并没有算"
+      ]
+    }
+  },
+  "_field_notes": {
+    "blocked": "true = 全项目禁用，任何角色任何引擎都不许调（目前只有 submit_job）。",
+    "loop_denied": "true = 不放进循环引擎的「你可以用这些工具」清单。循环任务是脚本化 playbook，多给选项只会让模型乱逛；这不代表 harness 禁止调用（允许面看 roles）。两者刻意不相等：提示词比闸门窄。",
+    "loop_named_forbidden": "循环引擎提示词里点名禁止的几个——它们太顺手，不点名就会被调。",
+    "prefer": "兼容包装指向的真实工具，生成文档时用来说明「该用哪个」。"
+  },
+  "loop_named_forbidden": [
+    "execute_script",
+    "inspect_odb"
+  ],
+  "tools": {
+    "ping": {
+      "kind": "mcp",
+      "summary": "检查 Abaqus 侧的 socket 桥是否还活着",
+      "can": [
+        "返回模型名、视图名、Abaqus 版本与内核遥测"
+      ],
+      "cannot": [
+        "不能证明内核空闲：遥测里的 kernel_in_flight 恒非空，是伪影，看 gui_tick_gap_s",
+        "不携带任何作业信息，作业状态要问 list_jobs 或直接读 .sta"
+      ],
+      "returns": "dict",
+      "side_effects": "none",
+      "idempotent": true,
+      "timeout_s": 10,
+      "roles": [
+        "preprocess",
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": false,
+      "loop_hint": "`ping` - check the bridge is alive (it cannot tell you whether a job is still running)"
+    },
+    "check_abaqus_connection": {
+      "kind": "mcp",
+      "summary": "ping 的人读版本：一行说明桥状态、Abaqus 版本、模型与视图清单",
+      "can": [
+        "给人看的状态摘要"
+      ],
+      "cannot": [
+        "不含结构化字段，程序里要判断请用 ping"
+      ],
+      "returns": "str",
+      "side_effects": "none",
+      "idempotent": true,
+      "timeout_s": 10,
+      "roles": [
+        "preprocess",
+        "solve"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "loop_hint": "`check_abaqus_connection` - human-readable ping wrapper; use `ping` when you need the fields"
+    },
+    "run_python": {
+      "kind": "mcp",
+      "summary": "在活着的 Abaqus/CAE 内核里执行一段 Python（主力工具）",
+      "can": [
+        "单行表达式会被求值并直接返回结果",
+        "多行脚本会被执行；要结构化返回就给名为 result 的变量赋值",
+        "建几何、材料、截面、装配、网格、边界、载荷、分析步、作业，读写 ODB，全部可以",
+        "能回读自己刚建的东西（元素数、集合面数、作业状态）"
+      ],
+      "cannot": [
+        "不能并发：桥在主线程同步执行，命令跑多久界面就冻结多久",
+        "不能 print：内核 stdout 是 unicode-only 流，裸 print 必抛假 TypeError",
+        "不能跑 Python 3 语法：内核是 2.7，f-string 直接语法错",
+        "单条命令不得超过 45 s（工程纪律），长活要拆",
+        "作业求解期间不许再调桥（会冻界面），这段时间只能读磁盘文件",
+        "抛出的异常不等于动作没发生：submit 抛异常后作业可能已经在算，必须先查 .lck/.sta"
+      ],
+      "returns": "dict",
+      "side_effects": "kernel_state",
+      "idempotent": false,
+      "timeout_s": 45,
+      "roles": [
+        "preprocess",
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": false,
+      "loop_hint": "`run_python(code, timeout)` - run one small Python chunk inside the Abaqus kernel (your main tool)"
+    },
+    "execute_script": {
+      "kind": "mcp",
+      "summary": "run_python 的兼容包装，返回拼好的文本",
+      "can": [
+        "和 run_python 一样能把活干成"
+      ],
+      "cannot": [
+        "拿不到结构化的 return_value：它把 stdout 和 JSON 串拼成一段文本，用之前还得再解析一次",
+        "result 之外的细节（耗时、异常上下文）都被丢掉"
+      ],
+      "returns": "str",
+      "side_effects": "kernel_state",
+      "idempotent": false,
+      "timeout_s": 45,
+      "roles": [
+        "preprocess",
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "prefer": "run_python",
+      "loop_hint": "`execute_script` - text wrapper around run_python; it cannot return a structured value"
+    },
+    "set_workdir": {
+      "kind": "mcp",
+      "summary": "切换内核的工作目录（os.chdir）",
+      "can": [
+        "把内核 cwd 切到一个已存在的目录，并回读 previous / current 供核对"
+      ],
+      "cannot": [
+        "不创建目录：目录不存在直接抛 OSError",
+        "不影响已提交作业：作业的产物留在它提交时的那个目录"
+      ],
+      "returns": "dict",
+      "side_effects": "kernel_state",
+      "idempotent": true,
+      "timeout_s": 30,
+      "roles": [
+        "preprocess",
+        "solve"
+      ],
+      "blocked": false,
+      "loop_denied": false,
+      "loop_hint": "`set_workdir(path)` - change the kernel working directory; the directory must already exist, read `current` back to confirm"
+    },
+    "get_model_info": {
+      "kind": "mcp",
+      "summary": "一次拿回模型结构清单：部件、材料、截面、分析步、载荷、边界、相互作用、集合、面、作业、视图",
+      "can": [
+        "列出每个部件的 cells/faces/edges/vertices 计数与集合、面名字",
+        "顺带给出作业清单（名字、状态、类型、内存、CPU 数）"
+      ],
+      "cannot": [
+        "不给网格信息：没有单元数、没有单元类型，那些要自己数 part.elements",
+        "不给载荷与边界的数值，只给名字",
+        "不给任何求解结果"
+      ],
+      "returns": "json_str",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 30,
+      "roles": [
+        "preprocess",
+        "solve"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "loop_hint": "`get_model_info` - structural inventory of the model (no element counts, no load values)"
+    },
+    "list_jobs": {
+      "kind": "mcp",
+      "summary": "列出当前 CAE 会话里的所有作业及其属性",
+      "can": [
+        "给出作业名、status、type、model、memory、numCpus、numDomains"
+      ],
+      "cannot": [
+        "不给进度：没有增量号，没有 .sta 内容",
+        "status 是作业对象属性，可能滞后于磁盘上的 .sta；判成败以 .sta 为准"
+      ],
+      "returns": "json_str",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 30,
+      "roles": [
+        "preprocess",
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "loop_hint": "`list_jobs` - the job objects and their attributes (judge success from `.sta`, not from `status`)"
+    },
+    "submit_job": {
+      "kind": "mcp",
+      "summary": "提交一个已存在的作业并等它算完",
+      "can": [
+        "内部 job.submit + waitForCompletion，确实能把作业算完"
+      ],
+      "cannot": [
+        "不能在本项目里用：waitForCompletion 会把整个桥冻结到作业结束（默认 3600 s）",
+        "不能让调用方在中途干预：阻塞期间拿不到进度，也无法取消"
+      ],
+      "returns": "json_str",
+      "side_effects": "job",
+      "idempotent": false,
+      "timeout_s": 3600,
+      "roles": [],
+      "blocked": true,
+      "blocked_reason": "it runs `waitForCompletion()` and freezes the whole bridge until the job ends (default timeout 3600 s). Submit from inside the kernel instead: _quiet(lambda: job.submit(consistencyChecking=False)), then poll `.sta` with read_run_file.",
+      "loop_denied": true,
+      "loop_hint": "NEVER call `submit_job`"
+    },
+    "monitor_job_status": {
+      "kind": "mcp",
+      "summary": "不带作业名时列作业；带作业名时读该作业 .sta 的尾部和 .msg 里的报错行",
+      "can": [
+        "空参数：和 list_jobs 类似的作业清单",
+        "带作业名：给出 workdir、sta_path、msg_path、progress_tail（.sta 尾 8 行）、diagnostics_tail（.msg 里 ***ERROR / ***WARNING 尾 12 条）"
+      ],
+      "cannot": [
+        "不返回 status 字段：它只回文件片段，别去找 status 键",
+        "只认内核 cwd 下的 <job>.sta / <job>.msg，不能指路径；任意路径请用 read_run_file",
+        "作业正在求解时调用会冻界面（它走桥）"
+      ],
+      "returns": "dict",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 45,
+      "roles": [
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": false,
+      "loop_hint": "`monitor_job_status(job_name)` - tail of the job `.sta` / `.msg` in the kernel work directory (bridge call - see the warning below)"
+    },
+    "inspect_odb": {
+      "kind": "mcp",
+      "summary": "只读打开一个 ODB，回它的结构元数据",
+      "can": [
+        "给出 steps、procedure、总时间、帧数与帧值（帧多时只取 5 个切片）",
+        "给出最后一帧的场输出清单（名称、位置、分量标签、可用不变量）与历史区名字",
+        "内部用 try/finally 保证关掉 ODB"
+      ],
+      "cannot": [
+        "不给任何场数值：要数值必须在内核里自己遍历 frame.fieldOutputs",
+        "默认超时是 120 s，超过工程纪律上限，调用时必须显式给小值",
+        "不能改 ODB（readOnly=True）"
+      ],
+      "returns": "dict",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 45,
+      "roles": [
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "loop_hint": "`inspect_odb(odb_path)` - ODB metadata only (steps, frames, field names); it returns no values"
+    },
+    "get_odb_info": {
+      "kind": "mcp",
+      "summary": "inspect_odb 的 JSON 串包装",
+      "can": [
+        "同 inspect_odb，只是回一段格式化好的 JSON 文本"
+      ],
+      "cannot": [
+        "同样没有场数值"
+      ],
+      "returns": "json_str",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 45,
+      "roles": [
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "prefer": "inspect_odb",
+      "loop_hint": "`get_odb_info` - JSON text wrapper around inspect_odb"
+    },
+    "capture_viewport": {
+      "kind": "mcp",
+      "summary": "把某个视口截图，回 base64 数据",
+      "can": [
+        "支持 PNG / TIFF / SVG / EPS / PS，回 base64 与字节数"
+      ],
+      "cannot": [
+        "不改模型，只是截图（内部写临时文件，随后删掉）",
+        "大图会被结果摘要截断：超过 summarize 上限的图只留占位说明"
+      ],
+      "returns": "dict",
+      "side_effects": "cae_gui",
+      "idempotent": true,
+      "timeout_s": 45,
+      "roles": [
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "loop_hint": "`capture_viewport` - viewport screenshot as base64"
+    },
+    "get_viewport_image": {
+      "kind": "mcp",
+      "summary": "capture_viewport 的 data URI 包装",
+      "can": [
+        "直接得到 data:image/... 字符串"
+      ],
+      "cannot": [
+        "和 capture_viewport 同样的截断限制"
+      ],
+      "returns": "str",
+      "side_effects": "cae_gui",
+      "idempotent": true,
+      "timeout_s": 45,
+      "roles": [
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": true,
+      "prefer": "capture_viewport",
+      "loop_hint": "`get_viewport_image` - data-URI wrapper around capture_viewport"
+    },
+    "read_run_file": {
+      "kind": "local",
+      "summary": "直接读运行目录里的文本文件，不走桥",
+      "can": [
+        "支持 tail 与 grep，读 .sta / .msg / .log 判作业成败",
+        "求解窗口里唯一能用的读工具：零桥流量，绝不会冻界面"
+      ],
+      "cannot": [
+        "只能读文本，不能读 ODB 或二进制",
+        "只能在白名单根目录内读（见 agent/harness_policy.json 的 path_whitelist）",
+        "不能写任何东西"
+      ],
+      "returns": "dict",
+      "side_effects": "read",
+      "idempotent": true,
+      "timeout_s": 5,
+      "roles": [
+        "preprocess",
+        "solve",
+        "post"
+      ],
+      "blocked": false,
+      "loop_denied": false,
+      "loop_hint": "`read_run_file(name, tail, grep)` - read a text file **straight from disk, with no bridge traffic**: use it for `CubeAgent.sta`, `CubeAgent.msg`, `CubeAgent.log`. It is the only tool that keeps working while the kernel is busy solving."
+    }
+  },
+  "kernel_traps": [
+    {
+      "name": "print",
+      "why": "内核 stdout 是 unicode-only 流，裸 print 必抛假 TypeError: unicode argument expected",
+      "instead": "把要返回的东西赋给 result 字典"
+    },
+    {
+      "name": "f-string",
+      "why": "内核是 Python 2.7，f'' 直接语法错",
+      "instead": "用 '%s' % value 或 '...'.format(value)"
+    },
+    {
+      "name": "waitForCompletion",
+      "why": "阻塞内核，桥冻结到作业结束",
+      "instead": "job.submit(consistencyChecking=False)，然后读 .sta"
+    },
+    {
+      "name": "作业期间调桥",
+      "why": "桥在主线程同步执行，求解期间调桥会冻住 CAE 界面",
+      "instead": "只读磁盘文件（read_run_file），作业结束后再碰桥"
+    },
+    {
+      "name": "把 submit 异常当作没提交",
+      "why": "submit 抛异常时作业可能已经在算，重提会让两份 pre.exe 抢同一批文件",
+      "instead": "先查 .lck / .sta，确认没有在算再动"
+    },
+    {
+      "name": "del part.sectionAssignments[...]",
+      "why": "内核直接打死 CAE 进程，不抛异常，没有补救",
+      "instead": "改截面指派用 setValues；要换截面就重建部件"
+    }
+  ],
+  "param_rules": {
+    "mesh_seed": {
+      "min": 0.0005,
+      "max": 500.0,
+      "why": "上界取全部任务族种子字段的最大值（plate 的全局种子允许到 500 mm）。这里卡得比任务规格更紧，就会把合法请求挡在安全闸门外——2026-10-28 之前是 300，实测挡过。"
+    }
+  },
+  "spec_limits": {
+    "cube": {
+      "edge": {
+        "min": 0.05,
+        "max": 100.0,
+        "unit": "m"
+      },
+      "pressure": {
+        "min": 10000.0,
+        "max": 1000000000.0,
+        "unit": "Pa"
+      },
+      "E": {
+        "min": 100000000.0,
+        "max": 10000000000000.0,
+        "unit": "Pa"
+      },
+      "nu": {
+        "min": 0.0,
+        "max": 0.499,
+        "unit": ""
+      },
+      "rho": {
+        "min": 1.0,
+        "max": 100000.0,
+        "unit": "kg/m3"
+      }
+    },
+    "plate": {
+      "plate_len": {
+        "min": 1.0,
+        "max": 10000.0,
+        "unit": "mm"
+      },
+      "plate_wid": {
+        "min": 1.0,
+        "max": 10000.0,
+        "unit": "mm"
+      },
+      "thick": {
+        "min": 0.01,
+        "max": 1000.0,
+        "unit": "mm"
+      },
+      "hole_dia": {
+        "min": 0.01,
+        "max": 5000.0,
+        "unit": "mm"
+      },
+      "seed_part": {
+        "min": 0.05,
+        "max": 500.0,
+        "unit": "mm"
+      },
+      "seed_arc": {
+        "min": 0.01,
+        "max": 500.0,
+        "unit": "mm"
+      },
+      "sigma": {
+        "min": 0.001,
+        "max": 10000.0,
+        "unit": "MPa"
+      }
+    },
+    "shell": {
+      "dia": {
+        "min": 10.0,
+        "max": 20000.0,
+        "unit": "mm"
+      },
+      "height": {
+        "min": 1.0,
+        "max": 20000.0,
+        "unit": "mm"
+      },
+      "skin_thick": {
+        "min": 0.05,
+        "max": 200.0,
+        "unit": "mm"
+      },
+      "flange_w": {
+        "min": 0.0,
+        "max": 2000.0,
+        "unit": "mm"
+      },
+      "flange_thick": {
+        "min": 0.0,
+        "max": 500.0,
+        "unit": "mm"
+      },
+      "sigma": {
+        "min": 0.001,
+        "max": 1000.0,
+        "unit": "MPa"
+      },
+      "seed_part": {
+        "min": 0.05,
+        "max": 500.0,
+        "unit": "mm"
+      }
+    }
+  },
+  "field_labels": {
+    "edge": "边长",
+    "pressure": "压力",
+    "hole_dia": "孔径",
+    "plate_len": "板长",
+    "plate_wid": "板宽",
+    "thick": "板厚",
+    "sigma": "拉应力",
+    "seed_part": "全局种子",
+    "seed_arc": "孔边种子",
+    "dia": "外径",
+    "height": "筒高",
+    "skin_thick": "蒙皮壁厚",
+    "flange_w": "翻边宽度",
+    "flange_thick": "翻边厚度",
+    "link_only": "仅验链路授权",
+    "material": "材料",
+    "E": "弹性模量",
+    "nu": "泊松比",
+    "rho": "密度"
+  },
+  "task_families": {
+    "cube_compression": {
+      "label": "立方体线性静力压缩",
+      "one_line": "实心各向同性立方体，底面全固定，顶面均布压力，线性静力",
+      "extract_desc": "linear-static compression of an isotropic solid cube (bottom face fixed, uniform pressure on the top face)",
+      "engines": [
+        "loop",
+        "workflow"
+      ],
+      "target_level": 3,
+      "can": [
+        "实心立方体，边长 0.05 ~ 100 m",
+        "底面全固定（U1=U2=U3=0），顶面均布压力",
+        "C3D20R 结构化六面体，单元数由边长与种子决定",
+        "钢或铝预设，或直接给 E / nu / rho"
+      ],
+      "out_of_scope": [
+        "拉伸、剪切、非均布或局部载荷（判据只有单轴压缩的解析解）",
+        "多分析步、接触、几何或材料非线性",
+        "动力学、模态、屈曲、热、流固",
+        "非立方体几何：recipes.json 里的 prism/disc 两条配方能建，但没有对应的判据族，所以现在只能建、判不了 —— 别把「建不出来」和「判不了」混成一句话"
+      ],
+      "refuse_examples": [
+        "a block, a bar, or a plate without a hole",
+        "any solid that is not a cube",
+        "tension, shear, non-uniform or local loads",
+        "multi-step, contact, geometric or material non-linearity",
+        "dynamic, modal, buckling, thermal, fluid-structure"
+      ],
+      "fields": [
+        {
+          "name": "edge",
+          "unit": "m",
+          "hint": "立方体边长，例如「2m 立方体」→ 2.0"
+        },
+        {
+          "name": "pressure",
+          "unit": "Pa",
+          "hint": "顶面压力，例如「5 MPa」→ 5000000.0"
+        },
+        {
+          "name": "material",
+          "unit": "",
+          "hint": "steel / aluminum，或 {\"E\": Pa, \"nu\": ..., \"rho\": kg/m3}"
+        }
+      ],
+      "report_metric": "判据取最大位移（对解析锚点 p·L/E，1% 带）；最大 von Mises 同时报告，它是角点应力集中处的峰值、没有连续极限，因此不承担判定",
+      "validator": "cube",
+      "modelling": "abaqus_script",
+      "modelling_note": "立方体族目前在 Abaqus 内用脚本建模（C3D20R 结构化网格 64/216/729）。agent/recipes.json 里已经有 cube_block 这条 SolidWorks 配方，把这族的 modelling 改成 solidworks 就会走交接件；改之前要重算三档与判据。"
+    },
+    "plate_hole": {
+      "label": "带孔板单轴拉伸",
+      "one_line": "矩形平板中心圆孔，四分之一对称，远端均布拉应力（标定配方是全六面体；可选 CAD 交接件走一阶四面体）",
+      "extract_desc": "linear-static tension of a flat plate with a central circular hole, meshed all-hex, using quarter symmetry (symmetry faces + far-field tension on the end face)",
+      "engines": [
+        "workflow"
+      ],
+      "target_level": 4,
+      "can": [
+        "矩形平板，中心一个圆孔，孔在板中心",
+        "四分之一对称建模（两个对称面 + 远端拉伸）",
+        "全六面体 C3D20R，孔边局部加密",
+        "线弹性，远端均布单轴拉应力",
+        "改孔径后仍用 Howland 曲线验 KT（d/W 0.05~0.40，厚度落在实测站点上，且孔边到受载端 ≥0.66 倍板宽）",
+        "可选 CAD 交接件：SolidWorks 建一个合并后的整体实体 → 导出 STEP → Abaqus 导入（单 cell + 体积/包围盒校验）→ 一阶四面体 C3D4。注意这条路线未标定：三档加密的 KT 振荡，运行会以 deviation 结束，结果不作交付结论"
+      ],
+      "out_of_scope": [
+        "多个孔、偏孔、非圆孔（长圆孔、椭圆孔、方孔、槽）：配方是「一个圆孔 + 四分之一对称」",
+        "压缩、弯曲、扭转、双轴加载（KT 判据只在单轴拉伸下有出处）",
+        "弹塑性、疲劳、裂纹扩展",
+        "非对称开孔或非矩形板（四分之一对称是配方的前提，不是偏好）"
+      ],
+      "refuse_examples": [
+        "multiple holes",
+        "off-centre holes",
+        "non-circular holes: slots, elliptical, square, a cube-shaped hole",
+        "compression, bending, torsion, biaxial loading",
+        "elasto-plasticity, fatigue, crack growth",
+        "non-symmetric or non-rectangular plates"
+      ],
+      "fields": [
+        {
+          "name": "plate_len",
+          "unit": "mm",
+          "hint": "板全长，例如「300mm 长」→ 300.0"
+        },
+        {
+          "name": "plate_wid",
+          "unit": "mm",
+          "hint": "板全宽，例如「200mm 宽」→ 200.0"
+        },
+        {
+          "name": "thick",
+          "unit": "mm",
+          "hint": "板厚，例如「10mm 厚」→ 10.0"
+        },
+        {
+          "name": "hole_dia",
+          "unit": "mm",
+          "hint": "孔径（直径），例如「中心孔 20mm」→ 20.0"
+        },
+        {
+          "name": "sigma",
+          "unit": "MPa",
+          "hint": "远端拉应力，例如「10 MPa 拉伸」→ 10.0"
+        },
+        {
+          "name": "seed_part",
+          "unit": "mm",
+          "hint": "全局种子，例如「网格 3mm」→ 3.0"
+        },
+        {
+          "name": "seed_arc",
+          "unit": "mm",
+          "hint": "孔边种子，通常留空由包决定"
+        },
+        {
+          "name": "material",
+          "unit": "",
+          "hint": "steel / aluminum，或 {\"E\": Pa, \"nu\": ..., \"rho\": kg/m3}"
+        }
+      ],
+      "report_metric": "毛截面应力集中系数 KT_gross 与最小面外位移 U3_MIN",
+      "anchor": {
+        "kind": "literature",
+        "curve": "howland_net_cubic",
+        "d_over_w": [
+          0.05,
+          0.4
+        ],
+        "thickness": {
+          "mode": "pinned",
+          "range": [
+            0.05,
+            0.05
+          ],
+          "reference_t_over_w": 0.05,
+          "reference_tol": 0.005,
+          "window_rel": 0.15,
+          "interp_resid_max": 0.003,
+          "stations": [
+            {
+              "t_over_w": 0.05,
+              "excess": 0.011001938077675154
+            }
+          ]
+        },
+        "edge_margin": 0.66,
+        "band": 0.02,
+        "one_line": "Howland(1930) 有限宽板中心圆孔：d/W 在 0.05~0.40、厚度落在实测站点上（当前只有标定那一档 t/W=0.05）、且孔边到受载端 ≥0.66 倍板宽时才有第三方锚点（2% 带）；厚度没测过就明说没有锚点，不硬套、不外推"
+      },
+      "validator": "plate",
+      "modelling": "solidworks",
+      "modelling_note": "SolidWorks 建四分之一实体 → STEP → Abaqus 导入。"
+    },
+    "shell_cyl": {
+      "label": "薄壁圆筒轴压",
+      "one_line": "等壁厚圆筒（可带上翻边），薄壁走壳单元 S4R，顶边均布轴压，判据是三个解析锚点",
+      "extract_desc": "linear-static axial compression of a thin-walled circular tube, meshed with S4R shell elements on the mid-surface, bottom ring restrained axially (radial free) plus one pinned node, uniform axial compression applied on the top ring",
+      "engines": [
+        "workflow"
+      ],
+      "target_level": 3,
+      "report_metric": "轴向位移 U3_MIN、最大 Mises MISES_IP_MAX、底环反力和 SUM_RF3",
+      "can": [
+        "等壁厚圆筒，2.5 mm 量级薄壁；几何由 SolidWorks 实体导出 STEP，Abaqus 侧按同一份 spec 生成中面（BaseShellRevolve）",
+        "壳单元 S4R + 四边形扫掠网格；薄壁比 ≤0.01 时这是唯一合理的单元族",
+        "可选上下翻边（flange_w / flange_thick）：只走实体四面体路线，壳分支明确拒绝",
+        "底环 u3=0（径向自由）+ 单节点 pin：均匀单轴压缩，无弯矩，位移与应力都有精确解",
+        "判据是三个解析锚点：u3=-p·H/E、Mises=p、ΣRF3=p·A；单档实测，不做三档收敛（常应变场对 S4R 膜应变逐单元精确，三档只会把正确模型判成 constant）",
+        "几何交叉校验：壳中面面积×壁厚 ≡ STEP 实体体积（相对差 <1e-6），两套几何靠一个数字拴住"
+      ],
+      "out_of_scope": [
+        "内压、外压、弯曲、扭转、屈曲、模态",
+        "变壁厚、锥筒、椭筒、开口筒、焊接接头",
+        "纵筋、环筋、螺栓孔、端框：特征是 extrude + plane 拼出来的，环筋还要 pattern 原语（未实测）",
+        "壳单元的翻边分支（中面变成两段，接缝未解决）",
+        "弹塑性、疲劳、裂纹、接触"
+      ],
+      "refuse_examples": [
+        "internal or external pressure, bending, torsion, buckling, modal analysis",
+        "variable wall thickness, conical or oval shells, cutouts, weld joints",
+        "stringers, ring frames, bolt holes, end frames",
+        "flanges meshed with shell elements",
+        "elasto-plasticity, fatigue, cracks, contact"
+      ],
+      "fields": [
+        {
+          "name": "dia",
+          "unit": "mm",
+          "hint": "外径（直径），例如「φ1000」→ 1000.0"
+        },
+        {
+          "name": "height",
+          "unit": "mm",
+          "hint": "筒高，例如「高 500」→ 500.0"
+        },
+        {
+          "name": "skin_thick",
+          "unit": "mm",
+          "hint": "蒙皮壁厚，例如「壁厚 2.5」→ 2.5"
+        },
+        {
+          "name": "flange_w",
+          "unit": "mm",
+          "hint": "翻边宽度（沿径向），无翻边填 0，例如「翻边 50」→ 50.0"
+        },
+        {
+          "name": "flange_thick",
+          "unit": "mm",
+          "hint": "翻边厚度，无翻边填 0，例如「翻边厚 12」→ 12.0"
+        },
+        {
+          "name": "sigma",
+          "unit": "MPa",
+          "hint": "轴向压应力（正值表示压缩），例如「1 MPa 轴压」→ 1.0"
+        },
+        {
+          "name": "seed_part",
+          "unit": "mm",
+          "hint": "壳面内全局种子，例如「网格 20mm」→ 20.0"
+        },
+        {
+          "name": "material",
+          "unit": "",
+          "hint": "材料：steel / aluminum，或 {E, nu, rho}"
+        }
+      ],
+      "anchor": {
+        "kind": "analytical",
+        "band": 0.005,
+        "one_line": "均匀单轴压缩下的三维精确解：u3=-p·H/E、Mises=p、ΣRF3=p·A（A=2π·R_mid·t，与 π(R²-r²) 严格相等）。三个量同时成立才说明载荷、材料、边界三者都对；实测 seed 20 时 u3 差 6.7e-5、ΣRF3 差 4.9e-8、Mises 差 6.7e-5，三者同源于网格化周长比圆弧短，所以容差取 5e-3"
+      },
+      "validator": "shell",
+      "modelling": "solidworks",
+      "modelling_note": "SolidWorks 建薄壁筒 → STEP；壳模型另按中面在 Abaqus 内建。"
+    }
+  },
+  "global_out_of_scope": [
+    "装配体、多部件相互作用",
+    "多分析步串联（先压后拉之类）",
+    "接触、碰撞、螺栓预紧",
+    "几何非线性、材料非线性、大变形",
+    "动力学、模态、屈曲、热传导、流固耦合",
+    "复合材料、各向异性材料",
+    "梁、桁架、二维平面单元（壳只在薄壁圆筒族里，由流程按壁厚自动判定）",
+    "网格无关性研究本身（三档网格是内置流程，不接受用户指定档位数量）"
+  ],
+  "global_refuse_examples": [
+    "beams, trusses or 2D plane elements (a thin-wall tube is the only shell case)",
+    "assemblies or multiple parts",
+    "contact, collision, bolt preload",
+    "composite or anisotropic materials",
+    "mesh-convergence studies requested by the user"
+  ],
+  "refusals": {
+    "unsupported": "这个需求落在我现在有配方和判据的范围之外。已有的：{can_do}。缺的是配方或判据——我会说明缺哪一样，不会硬凑一个数。",
+    "chat": "我是 CAE 自动化 agent：在 Abaqus 里建模、提交并后处理。直接告诉我「算个 2m 立方体静力」这样的需求就行，具体能做什么我说得清。",
+    "invalid": "这条需求里的参数不合法，请检查数值后重新发一次。",
+    "can_do_join": "、"
+  }
+}

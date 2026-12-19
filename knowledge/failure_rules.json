@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "source_rows": 605,
+  "counting": "Nonexclusive regex matches on historical error field; not root-cause labels or benchmark results. Raw records excluded.",
+  "rules": [
+    {
+      "id": "bbox",
+      "historical_matches": 229,
+      "guidance": "核对全局坐标、基准面法线、偏移与实体包围盒；不可通过放宽容差掩盖方向错误。"
+    },
+    {
+      "id": "volume",
+      "historical_matches": 406,
+      "guidance": "用解析几何核查净增减体积、重叠体积和切除深度，验证每个关键特征。"
+    },
+    {
+      "id": "disconnected",
+      "historical_matches": 39,
+      "guidance": "本工作流要求单实体；核查连接和重叠，避免强制合并互不相交的实体。"
+    },
+    {
+      "id": "api_signature",
+      "historical_matches": 13,
+      "guidance": "按已验证版本的 API 签名检查参数个数、类型和顺序；不要盲猜 COM 参数。"
+    },
+    {
+      "id": "selection",
+      "historical_matches": 15,
+      "guidance": "核对实体类型、坐标、选择标记及选择集；确认选中正确目标后再建特征。"
+    },
+    {
+      "id": "empty_feature",
+      "historical_matches": 24,
+      "guidance": "核对闭合轮廓、草图状态和操作返回值，并以实际几何增减验证特征。"
+    },
+    {
+      "id": "sketch_api",
+      "historical_matches": 24,
+      "guidance": "核对草图编辑状态和 COM 接口可用性；避免把属性当方法。"
+    }
+  ]
+}
