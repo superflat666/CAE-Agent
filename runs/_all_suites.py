@@ -1,4 +1,5 @@
 """Run offline suites using the active Python interpreter. No CAD or LLM required."""
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +13,13 @@ SUITES = sorted(set(ROOT.glob("agent/*selftest*.py"))
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
     fails = 0
     for path in SUITES:
         args = [sys.executable, str(path)]
@@ -19,8 +27,9 @@ def main():
             args.append("--allow-missing-replay")
         timeout = 300 if path.name == "step_handover_selftest.py" else 120
         try:
-            result = subprocess.run(args, cwd=ROOT, timeout=timeout,
-                                    capture_output=True, text=True, errors="replace")
+            result = subprocess.run(args, cwd=ROOT, env=env, timeout=timeout,
+                                    capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
             fails += 1
             print(f"{str(path.relative_to(ROOT)):46} FAIL timeout ({timeout} s)", flush=True)

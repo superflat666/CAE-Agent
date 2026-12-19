@@ -73,7 +73,7 @@ def sync_tests():
     check("bus start_seq", bus.emit("a")["seq"] == 11)
 
     # ---- capture helpers -------------------------------------------------
-    tmp = Path(tempfile.mkdtemp())
+    tmp = Path(tempfile.mkdtemp()).resolve()
     old = tmp / "old.odb"
     new = tmp / "new.odb"
     old.write_bytes(b"x")
